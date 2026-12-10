@@ -213,10 +213,10 @@
     const linha = (classe, nome, trilho, ...valores) => el('li', { class: classe },
       nome, el('span', { class: 'trilho' }, ...trilho), ...valores.map((v) => el('span', { class: 'valor' }, v)));
     $('#top').replaceChildren(
-      linha('cab', el('span', { class: 'nome' }, 'Produto'), [], '%', 'Peso', 'Val. que saiu', 'Val. que ficou'),
+      linha('cab', el('span', { class: 'nome' }, 'Produto'), [], '%', 'Peso', 'Val. que saiu', 'Peso que ficou', 'Val. que ficou'),
       ...top.map((p) => linha(false, el('span', { class: 'nome', title: `${p.sku} - ${p.desc}` }, `${p.sku} - ${p.desc}`),
         [barra(p.kgFora / maior)], `${pct.format(100 * parte(p))}%`, kg(p.kgFora),
-        d(p.saidas.reduce((m, s) => Math.max(m, s.val), 0)), d(p.vence))));
+        d(p.saidas.reduce((m, s) => Math.max(m, s.val), 0)), kg(p.kgParado), d(p.vence))));
   }
 
   function barra(fracao) {
