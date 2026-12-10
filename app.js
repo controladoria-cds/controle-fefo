@@ -86,6 +86,11 @@
     $('#areas').replaceChildren(...areas.map((a) => el('label', {},
       el('input', { type: 'checkbox', name: 'area', value: a, checked: AREAS_PADRAO.includes(a) }), a.toLowerCase())));
 
+    clientes = new Set(dados.saidas.map((s) => s.cliente));
+    $('#clientes').replaceChildren(...[...clientes].sort().map((c) => new Option(c)));
+    excluidos.clear();
+    desenharExcluidos();
+
     $('#entrada').hidden = true;
     $('#painel').hidden = false;
     $('#trocar').hidden = false;
@@ -99,9 +104,46 @@
 
   const normal = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+  // ---------- exceto cliente ----------
+  const excluidos = new Set();
+  let clientes = new Set();
+  const exceto = $('#exceto');
+
+  function excluir(nome) {
+    excluidos.add(nome);
+    exceto.value = '';
+    limite = 50;
+    desenharExcluidos();
+    atualizar();
+  }
+
+  function desenharExcluidos() {
+    $('#excluidos').replaceChildren(...[...excluidos].map((c) => el('li', {},
+      el('button', {
+        type: 'button', class: 'botao-leve', 'aria-label': `Voltar a considerar ${c}`,
+        onclick: () => { excluidos.delete(c); desenharExcluidos(); atualizar(); exceto.focus(); },
+      }, `${c} ×`))));
+  }
+
+  // Escolher na lista dispara "insertReplacementText" (ou sem tipo); digitar só vale com Enter/saída do campo,
+  // senão um nome que é começo de outro entraria no meio da digitação.
+  exceto.addEventListener('input', (e) => {
+    if ((!e.inputType || e.inputType === 'insertReplacementText') && clientes.has(exceto.value)) excluir(exceto.value);
+  });
+  function confirmar() {
+    const termo = normal(exceto.value.trim());
+    if (!termo) return;
+    const achados = [...clientes].filter((c) => normal(c).includes(termo));
+    const exato = achados.find((c) => normal(c) === termo);
+    if (exato || achados.length === 1) excluir(exato || achados[0]);
+  }
+  exceto.addEventListener('change', confirmar);
+  exceto.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } });
+
   function atualizar() {
     const f = new FormData(form);
-    const r = F.analisar(dados, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
+    const saidas = dados.saidas.filter((s) => !excluidos.has(s.cliente));
+    const r = F.analisar({ ...dados, saidas }, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
     const termo = normal(String(f.get('busca')).trim());
     const passa = (p) => (!f.get('temp') || p.temp === f.get('temp')) && (!termo || normal(`${p.sku} ${p.desc}`).includes(termo));
     const todos = r.todos.filter(passa);

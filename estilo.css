@@ -119,3 +119,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .soltar, .botao { transition: background-color .15s ease-out; }
 }
+.excluidos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); width: 100%; margin: 0; padding: 0; list-style: none; }
+.excluidos:empty { display: none; }
+.excluidos::before { content: "Desconsiderando:"; align-self: center; color: var(--muted); font-size: 12px; }
+.excluidos button { margin: 0; }

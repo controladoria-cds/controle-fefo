@@ -58,6 +58,11 @@
             <option value="30">30 dias ou mais</option>
           </select>
         </label>
+        <label>Exceto cliente
+          <input type="search" id="exceto" list="clientes" placeholder="Nome do cliente…" autocomplete="off" spellcheck="false">
+        </label>
+        <datalist id="clientes"></datalist>
+        <ul id="excluidos" class="excluidos" aria-label="Clientes desconsiderados"></ul>
         <fieldset>
           <legend>Estoque que conta como disponível</legend>
           <div id="areas"></div>
