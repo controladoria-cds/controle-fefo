@@ -206,11 +206,14 @@
       : `Top ${top.length}: de ${pct.format(100 * parte(top[0]))}% a ${pct.format(100 * parte(top[top.length - 1]))}% do peso divergente`;
     // A barra mostra o peso: entre os primeiros o % costuma empatar em 100 e não diferencia nada.
     const maior = Math.max(...top.map((p) => p.kgFora));
-    $('#top').replaceChildren(...top.map((p) => el('li', {},
-      el('span', { class: 'nome', title: `${p.sku} - ${p.desc}` }, `${p.sku} - ${p.desc}`),
-      el('span', { class: 'trilho' }, barra(p.kgFora / maior)),
-      el('span', { class: 'valor' }, `${pct.format(100 * parte(p))}%`),
-      el('span', { class: 'valor' }, kg(p.kgFora)))));
+    // Saiu: a validade mais nova expedida. Ficou: a mais antiga parada no CD.
+    const linha = (classe, nome, trilho, ...valores) => el('li', { class: classe },
+      nome, el('span', { class: 'trilho' }, ...trilho), ...valores.map((v) => el('span', { class: 'valor' }, v)));
+    $('#top').replaceChildren(
+      linha('cab', el('span', { class: 'nome' }, 'Produto'), [], '%', 'Peso', 'Val. que saiu', 'Val. que ficou'),
+      ...top.map((p) => linha(false, el('span', { class: 'nome', title: `${p.sku} - ${p.desc}` }, `${p.sku} - ${p.desc}`),
+        [barra(p.kgFora / maior)], `${pct.format(100 * parte(p))}%`, kg(p.kgFora),
+        d(p.saidas.reduce((m, s) => Math.max(m, s.val), 0)), d(p.vence))));
   }
 
   function barra(fracao) {
