@@ -58,12 +58,12 @@ main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
 
 #conclusao { margin-bottom: var(--s4); }
 #conclusao:focus { outline: none; }
-.indicadores { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); margin: 0 0 var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-.indicadores div { display: flex; flex-direction: column; padding: var(--s4); }
+.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.indicadores div { min-width: 0; padding: var(--s4) var(--s5); }
 .indicadores div + div { border-left: 1px solid var(--line); }
-.indicadores dt { color: var(--muted); font-size: 12px; }
-.indicadores dd { margin: var(--s1) 0 0; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.indicadores .principal dd { font-size: 36px; line-height: 1.1; }
+.indicadores dt { font-size: 13px; font-weight: 600; color: var(--muted); }
+.indicadores dd { margin: var(--s2) 0 0; font-size: 30px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.indicadores dd + dd { margin-top: var(--s1); font-size: 16px; font-weight: 400; line-height: 1.4; color: var(--muted); }
 
 .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s4); }
 .filtros > label { display: grid; gap: var(--s1); font-size: 12px; color: var(--muted); }
@@ -118,8 +118,11 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 @media (max-width: 760px) {
   main { padding: var(--s3); }
   .indicadores { grid-template-columns: 1fr 1fr; }
-  .indicadores .principal { grid-column: 1 / -1; }
-  .indicadores div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .indicadores div { padding: var(--s3); }
+  .indicadores div + div { border-left: 0; }
+  .indicadores div:nth-child(even) { border-left: 1px solid var(--line); }
+  .indicadores div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .indicadores dd { font-size: 22px; }
   .filtros > label, .filtros input[type="search"], .filtros select { width: 100%; }
   .filtros input[type="search"], .filtros select { height: 44px; font-size: 16px; }
   .barras li { grid-template-columns: 100px 1fr 80px; gap: var(--s2); }
@@ -180,10 +183,10 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
     <div id="painel" hidden>
       <h2 id="conclusao" tabindex="-1" aria-live="polite"></h2>
       <dl class="indicadores">
-        <div class="principal"><dt>Aderência FEFO</dt><dd id="k-aderencia"></dd></div>
-        <div><dt>Peso e valor expedido<span id="sem-custo"></span></dt><dd id="k-exp-kg"></dd><dd id="k-exp-valor"></dd></div>
+        <div><dt>Aderência FEFO</dt><dd id="k-aderencia"></dd><dd>do peso saiu na ordem certa</dd></div>
+        <div><dt>Peso e valor expedido</dt><dd id="k-exp-kg"></dd><dd><span id="k-exp-valor"></span><span id="sem-custo"></span></dd></div>
         <div><dt>Peso e valor divergente</dt><dd id="k-div-kg"></dd><dd id="k-div-valor"></dd></div>
-        <div><dt>Qtde produtos divergentes</dt><dd id="k-produtos"></dd></div>
+        <div><dt>Qtde produtos divergentes</dt><dd id="k-produtos"></dd><dd id="k-produtos-total"></dd></div>
       </dl>
 
       <form class="filtros" id="filtros">

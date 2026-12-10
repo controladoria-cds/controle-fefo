@@ -168,7 +168,8 @@
     $('#k-div-kg').textContent = semArea ? '–' : kg(fora);
     $('#k-div-valor').textContent = semArea ? '–' : reais.format(soma(visiveis, 'valor'));
     $('#k-produtos').textContent = semArea ? '–' : inteiro.format(visiveis.length);
-    $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
+    $('#k-produtos-total').textContent = `de ${inteiro.format(todos.length)} expedidos`;
+    $('#sem-custo').textContent = semCusto ? ` · ${semCusto} sem custo` : '';
     $('#baixar').disabled = !visiveis.length;
     desenharGrafico();
     desenharTabela();
