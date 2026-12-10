@@ -383,6 +383,7 @@
       el('meta', { charset: 'utf-8' }),
       el('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
       el('title', {}, `FEFO CD MI - estoque de ${d(hoje * 86400000)}`),
+      copia('link[rel="icon"]'),
       copia('style'));
     return `<!doctype html>\n<html lang="pt-BR">${cabeca.outerHTML}${corpo.outerHTML}</html>`;
   }
