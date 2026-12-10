@@ -34,40 +34,40 @@ h4 { font-size: 13px; margin-bottom: var(--s2); }
 .topo h1 { font-size: 16px; }
 .topo h1 span { font-weight: 400; margin-left: var(--s2); }
 .topo p { margin: 0; color: #cdd5ee; font-size: 13px; }
-.botao-topo { background: transparent; color: #fff; border: 1px solid #8492bd; border-radius: 4px; padding: 6px var(--s3); }
+.botao-topo { background: transparent; color: #fff; border: 1px solid #8492bd; border-radius: 2px; padding: 6px var(--s3); }
 .botao-topo:hover { background: var(--accent-hover); }
 
 main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
 
 .entrada { max-width: 640px; margin: var(--s6) auto; }
 .entrada > p { color: var(--muted); }
-.soltar { display: grid; justify-items: center; gap: var(--s2); padding: var(--s6); background: var(--surface); border: 2px dashed var(--campo); border-radius: 6px; cursor: pointer; }
+.soltar { display: grid; justify-items: center; gap: var(--s2); padding: var(--s6); background: var(--surface); border: 1px dashed var(--campo); border-radius: 2px; cursor: pointer; }
 .soltar:hover, .soltar.sobre { border-color: var(--accent); background: var(--sel); }
 .soltar:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .soltar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.soltar strong { background: var(--accent); color: #fff; border-radius: 4px; padding: 10px var(--s5); }
+.soltar strong { background: var(--accent); color: #fff; border-radius: 2px; padding: 10px var(--s5); }
 .soltar span { color: var(--muted); }
 .progresso:empty, .erro:empty { display: none; }
 .erro { color: var(--critico) !important; font-weight: 600; }
-.lista-arquivos { list-style: none; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.lista-arquivos { list-style: none; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
 .lista-arquivos li { display: grid; grid-template-columns: 1fr auto; padding: var(--s3) var(--s4); }
 .lista-arquivos li + li { border-top: 1px solid var(--line); }
 .lista-arquivos span { grid-column: 1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .lista-arquivos em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; color: var(--muted); }
-.lista-arquivos .ok em { color: var(--accent); font-weight: 700; }
+.lista-arquivos .ok em { color: var(--accent); font-weight: 600; }
 
 #conclusao { margin-bottom: var(--s4); }
 #conclusao:focus { outline: none; }
-.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
 .indicadores div { min-width: 0; padding: var(--s4) var(--s5); }
 .indicadores div + div { border-left: 1px solid var(--line); }
 .indicadores dt { font-size: 13px; font-weight: 600; color: var(--muted); }
-.indicadores dd { margin: var(--s2) 0 0; font-size: 30px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.indicadores dd { margin: var(--s2) 0 0; font-size: 26px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .indicadores dd + dd { margin-top: var(--s1); font-size: 16px; font-weight: 400; line-height: 1.4; color: var(--muted); }
 
 .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s4); }
 .filtros > label { display: grid; gap: var(--s1); font-size: 12px; color: var(--muted); }
-.filtros input[type="search"], .filtros select { height: 34px; padding: 0 var(--s2); background: var(--surface); color: var(--text); border: 1px solid var(--campo); border-radius: 4px; font-size: 14px; }
+.filtros input[type="search"], .filtros select { height: 34px; padding: 0 var(--s2); background: var(--surface); color: var(--text); border: 1px solid var(--campo); border-radius: 2px; font-size: 14px; }
 .filtros input[type="search"] { width: 240px; }
 .filtros select[name="temp"] { text-transform: capitalize; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -76,30 +76,30 @@ legend { padding: 0; margin-bottom: var(--s1); font-size: 12px; color: var(--mut
 #areas label { display: flex; align-items: center; gap: 6px; text-transform: capitalize; cursor: pointer; }
 input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 
-.bloco { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: var(--s4); margin-bottom: var(--s4); }
+.bloco { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: var(--s4); margin-bottom: var(--s4); }
 .cabeca-bloco { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
 .ajuda { color: var(--muted); margin: var(--s1) 0 var(--s3); }
-.botao { background: var(--accent); color: #fff; border: 0; border-radius: 4px; padding: 9px var(--s4); font-weight: 600; }
+.botao { background: var(--accent); color: #fff; border: 0; border-radius: 2px; padding: 9px var(--s4); font-weight: 600; }
 .botao:hover:enabled { background: var(--accent-hover); }
-.botao-leve { margin-top: var(--s3); background: var(--surface); border: 1px solid var(--campo); border-radius: 4px; padding: var(--s2) var(--s4); }
+.botao-leve { margin-top: var(--s3); background: var(--surface); border: 1px solid var(--campo); border-radius: 2px; padding: var(--s2) var(--s4); }
 .botao-leve:hover { background: var(--sel); }
 
 .barras { list-style: none; margin: var(--s3) 0 0; padding: 0; }
 .barras li { display: grid; grid-template-columns: 120px 1fr 100px; align-items: center; gap: var(--s3); padding: 5px 0; font-size: 13px; }
-.trilho i { display: block; height: 14px; background: var(--accent); border-radius: 0 3px 3px 0; }
+.trilho i { display: block; height: 14px; background: var(--accent);  }
 .valor { text-align: right; font-variant-numeric: tabular-nums; }
 
 .rolagem { overflow-x: auto; scrollbar-color: var(--campo) transparent; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: var(--s2) var(--s3); text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-thead th { font-size: 12px; font-weight: 600; color: var(--muted); }
+thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); border-bottom-color: var(--campo); }
 thead button { background: none; border: 0; padding: 0; font-weight: inherit; text-align: inherit; }
 thead button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 th[aria-sort] { color: var(--text); }
 th[aria-sort="descending"] button::after { content: " ↓"; }
 th[aria-sort="ascending"] button::after { content: " ↑"; }
 .num { text-align: right; }
-.urgente { color: var(--critico); font-weight: 700; }
+.urgente { color: var(--critico); font-weight: 600; }
 #tabela > tbody > tr:not(.detalhe):hover, tr.aberta { background: var(--sel); }
 tbody th { font-weight: 400; }
 tbody th small { display: block; color: var(--muted); margin-left: 18px; }
@@ -109,7 +109,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 .expandir[data-sku] { scroll-margin-top: var(--s4); }
 .detalhe > td { background: var(--bg); padding: var(--s4); }
 .comparar { display: grid; gap: var(--s4); }
-.comparar > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: var(--s3); }
+.comparar > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: var(--s3); }
 .alta { max-height: 280px; overflow: auto; }
 .alta thead th { position: sticky; top: 0; background: var(--surface); white-space: nowrap; }
 .alta td { font-size: 13px; white-space: nowrap; }
@@ -164,18 +164,18 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 
   <main id="conteudo">
     <section id="entrada" class="entrada">
-      <h2>Carregue os 3 relatórios para ver as quebras de FEFO</h2>
-      <p>Os arquivos são lidos no seu computador. Nada é enviado para a internet.</p>
+      <h2>Importar relatórios</h2>
+      <p>Os arquivos não saem deste computador.</p>
       <label class="soltar" id="soltar">
         <input type="file" id="arquivos" accept=".csv" multiple>
-        <strong>Escolher arquivos CSV</strong>
-        <span>ou arraste os três para cá</span>
+        <strong>Selecionar arquivos CSV</strong>
+        <span>ou arraste aqui</span>
       </label>
       <p id="progresso" class="progresso" aria-live="polite"></p>
       <ul class="lista-arquivos">
-        <li data-tipo="saidas"><b>Rastreabilidade</b><span>WYMS-EXPORT-DLG0601058W: o que saiu</span><em>falta</em></li>
-        <li data-tipo="estoque"><b>Pesquisa SKU</b><span>WYMS-EXPORT-DLG0405283W: o que está no CD</span><em>falta</em></li>
-        <li data-tipo="custos"><b>Custo médio</b><span>CONCILIACAO_VFILIAL</span><em>falta</em></li>
+        <li data-tipo="saidas"><b>Rastreabilidade</b><span>WYMS-EXPORT-DLG0601058W</span><em>Pendente</em></li>
+        <li data-tipo="estoque"><b>Pesquisa SKU</b><span>WYMS-EXPORT-DLG0405283W</span><em>Pendente</em></li>
+        <li data-tipo="custos"><b>Custo médio</b><span>CONCILIACAO_VFILIAL</span><em>Pendente</em></li>
       </ul>
       <p id="erro" class="erro" role="alert"></p>
     </section>
@@ -183,7 +183,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
     <div id="painel" hidden>
       <h2 id="conclusao" tabindex="-1" aria-live="polite"></h2>
       <dl class="indicadores">
-        <div><dt>Aderência FEFO</dt><dd id="k-aderencia"></dd><dd>do peso saiu na ordem certa</dd></div>
+        <div><dt>Aderência FEFO</dt><dd id="k-aderencia"></dd><dd>do peso expedido</dd></div>
         <div><dt>Peso e valor expedido</dt><dd id="k-exp-kg"></dd><dd><span id="k-exp-valor"></span><span id="sem-custo"></span></dd></div>
         <div><dt>Peso e valor divergente</dt><dd id="k-div-kg"></dd><dd id="k-div-valor"></dd></div>
         <div><dt>Qtde produtos divergentes</dt><dd id="k-produtos"></dd><dd id="k-produtos-total"></dd></div>
@@ -191,12 +191,12 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 
       <form class="filtros" id="filtros">
         <label>Buscar produto
-          <input type="search" name="busca" placeholder="Código ou descrição…" autocomplete="off" spellcheck="false">
+          <input type="search" name="busca" placeholder="Código ou descrição" autocomplete="off" spellcheck="false">
         </label>
         <label>Temperatura
           <select name="temp"><option value="">Todas</option></select>
         </label>
-        <label>Diferença de validade
+        <label>Diferença mínima
           <select name="minDias">
             <option value="1">1 dia ou mais</option>
             <option value="7">7 dias ou mais</option>
@@ -205,12 +205,12 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
           </select>
         </label>
         <label>Exceto cliente
-          <input type="search" id="exceto" list="clientes" placeholder="Nome do cliente…" autocomplete="off" spellcheck="false">
+          <input type="search" id="exceto" list="clientes" placeholder="Nome do cliente" autocomplete="off" spellcheck="false">
         </label>
         <datalist id="clientes"></datalist>
         <ul id="excluidos" class="excluidos" aria-label="Clientes desconsiderados"></ul>
         <fieldset>
-          <legend>Estoque que conta como disponível</legend>
+          <legend>Áreas de estoque</legend>
           <div id="areas"></div>
         </fieldset>
       </form>
@@ -222,10 +222,9 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 
       <section class="bloco">
         <div class="cabeca-bloco">
-          <h3>Produtos com quebra</h3>
-          <button type="button" id="baixar" class="botao">Baixar paletes para expedir (CSV)</button>
+          <h3>Produtos divergentes</h3>
+          <button type="button" id="baixar" class="botao">Baixar CSV</button>
         </div>
-        <p class="ajuda">Abra um produto para ver o que saiu e quais paletes mais antigos ficaram.</p>
         <div class="rolagem">
           <table id="tabela">
             <thead><tr></tr></thead>

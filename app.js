@@ -31,7 +31,7 @@
   // ---------- entrada ----------
   async function carregar(arquivos) {
     $('#erro').textContent = '';
-    $('#progresso').textContent = 'Lendo arquivos…';
+    $('#progresso').textContent = 'Lendo arquivos';
     const problemas = [];
     for (const a of arquivos) {
       try {
@@ -43,14 +43,14 @@
         dados[tipo] = lido;
         const li = $(`[data-tipo="${tipo}"]`);
         li.classList.add('ok');
-        li.querySelector('em').textContent = 'carregado';
+        li.querySelector('em').textContent = 'Carregado';
       } catch (e) {
         problemas.push(`${a.name}: ${e.message}`);
       }
     }
     $('#erro').textContent = problemas.join(' ');
     const n = ['saidas', 'estoque', 'custos'].filter((t) => dados[t]).length;
-    $('#progresso').textContent = n === 3 ? '' : `${n} de 3 carregados.`;
+    $('#progresso').textContent = n === 3 ? '' : `${n} de 3 carregados`;
     if (n === 3 && !problemas.length) abrirPainel();
   }
 
@@ -76,7 +76,7 @@
     let ini = Infinity;
     let fim = 0;
     for (const s of dados.saidas) { ini = Math.min(ini, s.aviso); fim = Math.max(fim, s.aviso); }
-    $('#periodo').textContent = `Faturado de ${d(ini)} a ${d(fim)} · comparado com o estoque de ${d(hoje * 86400000)} (paletes que já saíram não entram)`;
+    $('#periodo').textContent = `Faturamento de ${d(ini)} a ${d(fim)} | Estoque em ${d(hoje * 86400000)}`;
 
     const temp = $('[name="temp"]');
     temp.length = 1;
@@ -154,14 +154,12 @@
     const fora = soma(visiveis, 'kgFora');
     const aderencia = expedido ? 100 * (1 - fora / expedido) : null;
     const semArea = !f.getAll('area').length;
-    const paletes = visiveis.reduce((t, p) => t + p.parados.length, 0);
     const valorExpedido = todos.reduce((t, p) => t + p.kgExpedido * (dados.custos.get(p.sku) ?? 0), 0);
     const semCusto = todos.filter((p) => !dados.custos.has(p.sku)).length;
     $('#conclusao').textContent = semArea ? 'Marque ao menos uma área de estoque'
       : !expedido ? 'Nenhuma expedição com esses filtros'
-        : !visiveis.length ? 'Nenhuma quebra de FEFO com esses filtros'
-          : paletes === 1 ? '1 palete antigo precisa sair primeiro'
-            : `${inteiro.format(paletes)} paletes antigos precisam sair primeiro`;
+        : !visiveis.length ? 'Nenhuma divergência com esses filtros'
+          : 'Divergências de FEFO';
     $('#k-aderencia').textContent = semArea || aderencia === null ? '–' : `${pct.format(aderencia)}%`;
     $('#k-exp-kg').textContent = kg(expedido);
     $('#k-exp-valor').textContent = reais.format(valorExpedido);
@@ -169,7 +167,7 @@
     $('#k-div-valor').textContent = semArea ? '–' : reais.format(soma(visiveis, 'valor'));
     $('#k-produtos').textContent = semArea ? '–' : inteiro.format(visiveis.length);
     $('#k-produtos-total').textContent = `de ${inteiro.format(todos.length)} expedidos`;
-    $('#sem-custo').textContent = semCusto ? ` · ${semCusto} sem custo` : '';
+    $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
     $('#baixar').disabled = !visiveis.length;
     desenharGrafico();
     desenharTabela();
@@ -188,7 +186,7 @@
     if (!total) return;
     const maior = Math.max(...pesos);
     const i = pesos.indexOf(maior);
-    $('#titulo-grafico').textContent = `${pct.format(100 * maior / total)}% do peso fora de ordem tem diferença de ${FAIXAS[i][2]}`;
+    $('#titulo-grafico').textContent = `${pct.format(100 * maior / total)}% do peso divergente tem diferença de ${FAIXAS[i][2]}`;
     $('#grafico').replaceChildren(...FAIXAS.map(([, , nome], j) => el('li', {},
       el('span', {}, nome),
       el('span', { class: 'trilho' }, barra(pesos[j] / maior)),
@@ -202,8 +200,8 @@
   }
 
   const COLUNAS = [
-    ['desc', 'Produto'], ['vence', 'Mais antigo parado vence em'], ['maiorAtraso', 'Maior diferença'],
-    ['kgFora', 'Saiu fora de ordem'], ['kgParado', 'Antigo parado'], ['valor', 'Valor divergente'],
+    ['desc', 'Produto'], ['vence', 'Vence em'], ['maiorAtraso', 'Maior diferença'],
+    ['kgFora', 'Peso divergente'], ['kgParado', 'Peso parado'], ['valor', 'Valor divergente'],
   ];
 
   function ordenados() {
@@ -237,7 +235,7 @@
             desenharTabela();
             $(`[data-sku="${CSS.escape(p.sku)}"]`).focus();
           },
-        }, p.desc), el('small', {}, `${p.sku} · ${p.temp.toLowerCase()}`)),
+        }, p.desc), el('small', {}, `${p.sku} - ${p.temp.toLowerCase()}`)),
         el('td', { class: F.dia(p.vence) - hoje <= 15 ? 'num urgente' : 'num' }, emDias(p.vence)),
         el('td', { class: 'num' }, dias(p.maiorAtraso)),
         el('td', { class: 'num' }, kg(p.kgFora)),
@@ -245,10 +243,10 @@
         el('td', { class: 'num' }, p.custo === null ? 'sem custo' : reais.format(p.valor))));
       if (aberto) linhas.push(el('tr', { class: 'detalhe' }, el('td', { colspan: COLUNAS.length }, detalhe(p))));
     }
-    if (!lista.length) linhas.push(el('tr', {}, el('td', { colspan: COLUNAS.length, class: 'vazio' }, 'Nada para mostrar. Marque mais áreas de estoque ou reduza a diferença de validade.')));
+    if (!lista.length) linhas.push(el('tr', {}, el('td', { colspan: COLUNAS.length, class: 'vazio' }, 'Nenhum produto com esses filtros')));
     $('#tabela tbody').replaceChildren(...linhas);
     $('#mais').hidden = lista.length <= limite;
-    $('#mais').textContent = `Mostrar mais ${Math.min(50, lista.length - limite)} de ${lista.length - limite}`;
+    $('#mais').textContent = `Mostrar mais (${lista.length - limite} restantes)`;
   }
 
   function mini(titulo, cabec, corpo) {
@@ -262,11 +260,11 @@
   function detalhe(p) {
     const saidas = [...p.saidas].sort((a, b) => b.atraso - a.atraso);
     return el('div', { class: 'comparar' },
-      mini(`Ficou no CD: ${p.parados.length} palete(s) mais antigo(s)`,
+      mini(`Paletes mais antigos em estoque (${p.parados.length})`,
         ['Validade', 'Local', 'Etiqueta do palete', 'Área', 'Caixas', 'Peso'],
         p.parados.map((e) => [d(e.val), e.local, e.etiqueta, e.area.toLowerCase(), inteiro.format(e.cx), kg(e.kg)])),
-      mini(`Saiu: ${saidas.length} item(ns) com validade mais nova`,
-        ['Validade', 'Dias à frente', 'Palete', 'Carga', 'NF', 'Faturado em', 'Cliente', 'Caixas', 'Peso'],
+      mini(`Expedido com validade mais nova (${saidas.length})`,
+        ['Validade', 'Diferença (dias)', 'Palete', 'Carga', 'NF', 'Faturado em', 'Cliente', 'Caixas', 'Peso'],
         saidas.map((s) => [d(s.val), inteiro.format(s.atraso), s.palete, s.carga, s.nf, d(s.aviso), s.cliente, inteiro.format(s.cx), kg(s.kg)])));
   }
 
@@ -300,21 +298,21 @@
     const temp = f.get('temp');
     const busca = String(f.get('busca')).trim();
     const criterios = [
-      `Diferença de validade: ${$('[name="minDias"]').selectedOptions[0].text}`,
+      `Diferença mínima: ${$('[name="minDias"]').selectedOptions[0].text}`,
       `estoque: ${f.getAll('area').join(', ').toLowerCase() || 'nenhum'}`,
       temp && `temperatura: ${temp.toLowerCase()}`,
       busca && `busca: ${busca}`,
       excluidos.size && `sem os clientes: ${[...excluidos].join(', ')}`,
-    ].filter(Boolean).join(' · ');
+    ].filter(Boolean).join(' | ');
     const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
     const grafico = copia('#bloco-grafico');
 
     const produtos = ordenados().map((p) => el('details', {},
       el('summary', {},
         el('span', {}, el('b', {}, p.desc), ` ${p.sku}`),
-        el('span', {}, `vence: ${emDias(p.vence)}`),
-        el('span', {}, `saiu: ${kg(p.kgFora)}`),
-        el('span', {}, `parado: ${kg(p.kgParado)}`),
+        el('span', {}, F.dia(p.vence) > hoje ? `Vence em ${emDias(p.vence)}` : emDias(p.vence)),
+        el('span', {}, `Divergente ${kg(p.kgFora)}`),
+        el('span', {}, `Parado ${kg(p.kgParado)}`),
         el('span', {}, p.custo === null ? 'sem custo' : reais.format(p.valor))),
       detalhe(p)));
 
@@ -326,14 +324,14 @@
         copia('.indicadores'),
         ...(grafico.hidden ? [] : [grafico]),
         el('section', { class: 'bloco relatorio' },
-          el('h3', {}, 'Produtos com quebra'),
-          el('p', { class: 'ajuda' }, 'Quebra: saiu validade mais nova com palete mais antigo do mesmo produto parado no CD. Clique no produto para ver os paletes.'),
+          el('h3', {}, 'Produtos divergentes'),
+          el('p', { class: 'ajuda' }, 'Divergente: expedido com validade mais nova havendo palete mais antigo em estoque'),
           ...produtos)));
 
     const cabeca = el('head', {},
       el('meta', { charset: 'utf-8' }),
       el('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
-      el('title', {}, `FEFO CD MI · estoque de ${d(hoje * 86400000)}`),
+      el('title', {}, `FEFO CD MI - estoque de ${d(hoje * 86400000)}`),
       copia('style'));
     return `<!doctype html>\n<html lang="pt-BR">${cabeca.outerHTML}${corpo.outerHTML}</html>`;
   }
