@@ -170,6 +170,7 @@
     $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
     $('#baixar').disabled = !visiveis.length;
     desenharGrafico();
+    desenharTop();
     desenharTabela();
   }
 
@@ -191,6 +192,25 @@
       el('span', {}, nome),
       el('span', { class: 'trilho' }, barra(pesos[j] / maior)),
       el('span', { class: 'valor' }, kg(pesos[j])))));
+  }
+
+  // Desempate pelo peso: 100% de 2.000 kg vem antes de 100% de 5 kg.
+  function desenharTop() {
+    const parte = (p) => (p.kgExpedido ? p.kgFora / p.kgExpedido : 0);
+    const top = [...visiveis].sort((a, b) => parte(b) - parte(a) || b.kgFora - a.kgFora).slice(0, 10);
+    $('#bloco-top').hidden = !top.length;
+    if (!top.length) return;
+    const totais = visiveis.filter((p) => parte(p) >= 0.9995).length;
+    $('#titulo-top').textContent = totais > 1
+      ? `${totais} produtos tiveram 100% do peso divergente`
+      : `Top ${top.length}: de ${pct.format(100 * parte(top[0]))}% a ${pct.format(100 * parte(top[top.length - 1]))}% do peso divergente`;
+    // A barra mostra o peso: entre os primeiros o % costuma empatar em 100 e não diferencia nada.
+    const maior = Math.max(...top.map((p) => p.kgFora));
+    $('#top').replaceChildren(...top.map((p) => el('li', {},
+      el('span', { class: 'nome', title: `${p.sku} ${p.desc}` }, p.desc),
+      el('span', { class: 'trilho' }, barra(p.kgFora / maior)),
+      el('span', { class: 'valor' }, `${pct.format(100 * parte(p))}%`),
+      el('span', { class: 'valor' }, kg(p.kgFora)))));
   }
 
   function barra(fracao) {
@@ -330,6 +350,7 @@
     ].filter(Boolean).join(' | ');
     const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
     const grafico = copia('#bloco-grafico');
+    const top = copia('#bloco-top');
 
     const produtos = ordenados().map((p) => el('details', {},
       el('summary', {},
@@ -346,7 +367,7 @@
         el('h2', {}, $('#conclusao').textContent),
         el('p', { class: 'criterios' }, criterios),
         copia('.indicadores'),
-        ...(grafico.hidden ? [] : [grafico]),
+        ...[grafico, top].filter((n) => !n.hidden),
         el('section', { class: 'bloco relatorio' },
           el('h3', {}, 'Produtos divergentes'),
           el('p', { class: 'ajuda' }, 'Divergente: expedido com validade mais nova havendo palete mais antigo em estoque'),

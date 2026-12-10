@@ -88,6 +88,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .barras li { display: grid; grid-template-columns: 120px 1fr 100px; align-items: center; gap: var(--s3); padding: 4px 0; font-size: 13px; }
 .trilho i { display: block; height: 14px; background: var(--accent);  }
 .valor { text-align: right; font-variant-numeric: tabular-nums; }
+.barras.top li { grid-template-columns: minmax(0, 260px) 1fr 56px 100px; }
+.nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .rolagem { overflow-x: auto; scrollbar-color: var(--campo) transparent; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -134,6 +136,8 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
   .filtros > label, .filtros input[type="search"], .filtros select { width: 100%; }
   .filtros input[type="search"], .filtros select { height: 44px; font-size: 16px; }
   .barras li { grid-template-columns: 100px 1fr 80px; gap: var(--s2); }
+  .barras.top li { grid-template-columns: minmax(0, 1fr) 52px 76px; }
+  .top .trilho { display: none; }
   .botao { width: 100%; min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -226,6 +230,12 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
       <section class="bloco" id="bloco-grafico">
         <h3 id="titulo-grafico"></h3>
         <ol id="grafico" class="barras"></ol>
+      </section>
+
+      <section class="bloco" id="bloco-top">
+        <h3 id="titulo-top"></h3>
+        <p class="ajuda">Top 10 por % divergente, empate pelo peso. A barra mostra o peso divergente</p>
+        <ol id="top" class="barras top"></ol>
       </section>
 
       <section class="bloco">
