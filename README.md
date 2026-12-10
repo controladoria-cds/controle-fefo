@@ -1,6 +1,6 @@
 # Controle FEFO · CD MI
 
-Abra `index.html` (duplo clique) e solte os 3 CSVs. Nada sai do computador.
+Site: https://controladoria-cds.github.io/controle-fefo/ (ou abra `index.html`). Solte os 3 CSVs; nada sai do computador.
 
 - Rastreabilidade `WYMS-EXPORT-DLG0601058W`: o que saiu (só `EXPEDICO`).
 - Pesquisa SKU `WYMS-EXPORT-DLG0405283W`: estoque atual.
