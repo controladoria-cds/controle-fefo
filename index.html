@@ -113,6 +113,14 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 .alta { max-height: 280px; overflow: auto; }
 .alta thead th { position: sticky; top: 0; background: var(--surface); white-space: nowrap; }
 .alta td { font-size: 13px; white-space: nowrap; }
+.tempo th, .tempo td { vertical-align: middle; padding: var(--s1) var(--s3); }
+.tempo th:first-child { width: 1%; white-space: nowrap; }
+.tempo td { width: 50%; }
+.tempo .par { display: flex; align-items: center; gap: var(--s2); }
+.tempo .trilho { flex: 1; min-width: 24px; }
+.tempo .valor { min-width: 68px; font-size: 13px; white-space: nowrap; }
+.tempo .saiu i { background: #b4530f; }
+.trilho i { print-color-adjust: exact; }
 .vazio { text-align: center; color: var(--muted); padding: var(--s6); }
 
 @media (max-width: 760px) {

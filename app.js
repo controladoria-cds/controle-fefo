@@ -257,9 +257,33 @@
           el('tbody', {}, ...corpo.map((l) => el('tr', {}, ...l.map((v) => el('td', {}, v))))))));
   }
 
+  // Peso por data de validade, da mais antiga para a mais nova. FEFO certo: o que saiu fica acima do que ficou.
+  function linhaDoTempo(p) {
+    const porDia = new Map();
+    const somar = (t, campo, peso) => {
+      const l = porDia.get(F.dia(t)) || { t, ficou: 0, saiu: 0 };
+      l[campo] += peso;
+      porDia.set(F.dia(t), l);
+    };
+    p.parados.forEach((e) => somar(e.val, 'ficou', e.kg));
+    p.saidas.forEach((s) => somar(s.val, 'saiu', s.kg));
+    const datas = [...porDia.values()].sort((a, b) => a.t - b.t);
+    const maior = Math.max(...datas.map((l) => Math.max(l.ficou, l.saiu)));
+    const celulaBarra = (peso, classe) => el('td', { class: classe }, ...(peso ? [el('span', { class: 'par' },
+      el('span', { class: 'trilho' }, barra(Math.max(0.01, peso / maior))),
+      el('span', { class: 'valor' }, kg(peso)))] : []));
+    return el('div', { class: 'tempo' },
+      el('h4', {}, `Saiu produto até ${dias(p.maiorAtraso)} mais novo que o parado no CD`),
+      el('table', {},
+        el('thead', {}, el('tr', {}, ...['Validade (antiga para nova)', 'Ficou no CD', 'Saiu na frente'].map((c) => el('th', { scope: 'col' }, c)))),
+        el('tbody', {}, ...datas.map((l) => el('tr', {},
+          el('th', { scope: 'row' }, d(l.t)), celulaBarra(l.ficou, 'ficou'), celulaBarra(l.saiu, 'saiu'))))));
+  }
+
   function detalhe(p) {
     const saidas = [...p.saidas].sort((a, b) => b.atraso - a.atraso);
     return el('div', { class: 'comparar' },
+      linhaDoTempo(p),
       mini(`Paletes mais antigos em estoque (${p.parados.length})`,
         ['Validade', 'Local', 'Etiqueta do palete', 'Área', 'Caixas', 'Peso'],
         p.parados.map((e) => [d(e.val), e.local, e.etiqueta, e.area.toLowerCase(), inteiro.format(e.cx), kg(e.kg)])),
