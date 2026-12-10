@@ -221,8 +221,8 @@
         ['Validade', 'Local', 'Etiqueta do palete', 'Área', 'Caixas', 'Peso'],
         p.parados.map((e) => [d(e.val), e.local, e.etiqueta, e.area.toLowerCase(), inteiro.format(e.cx), kg(e.kg)])),
       mini(`Saiu: ${saidas.length} item(ns) com validade mais nova`,
-        ['Validade', 'Dias à frente', 'Palete', 'Carga', 'NF', 'Cliente', 'Caixas', 'Peso'],
-        saidas.map((s) => [d(s.val), inteiro.format(s.atraso), s.palete, s.carga, s.nf, s.cliente, inteiro.format(s.cx), kg(s.kg)])));
+        ['Validade', 'Dias à frente', 'Palete', 'Carga', 'NF', 'Faturado em', 'Cliente', 'Caixas', 'Peso'],
+        saidas.map((s) => [d(s.val), inteiro.format(s.atraso), s.palete, s.carga, s.nf, d(s.aviso), s.cliente, inteiro.format(s.cx), kg(s.kg)])));
   }
 
   $('#mais').addEventListener('click', () => { limite += 50; desenharTabela(); });
