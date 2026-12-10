@@ -204,6 +204,9 @@
     $('#titulo-top').textContent = totais > 1
       ? `${totais} produtos tiveram 100% do peso divergente`
       : `Top ${top.length}: de ${pct.format(100 * parte(top[0]))}% a ${pct.format(100 * parte(top[top.length - 1]))}% do peso divergente`;
+    $('#ajuda-top').textContent = totais > 1
+      ? 'Nesses produtos, toda expedição saiu com validade mais nova que a de um palete que ficou no CD. Nenhum quilo respeitou o FEFO.'
+      : 'Ordenado pelo % do peso expedido que saiu divergente';
     // A barra mostra o peso: entre os primeiros o % costuma empatar em 100 e não diferencia nada.
     const maior = Math.max(...top.map((p) => p.kgFora));
     // Saiu: a validade mais nova expedida. Ficou: a mais antiga parada no CD.
