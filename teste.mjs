@@ -29,8 +29,7 @@ test('quebra só contra estoque livre, na área, existente no faturamento e não
   assert.deepEqual(p.parados.map((e) => e.etiqueta), ['A']);
   assert.equal(p.saidas.length, 2); // mesma validade do parado não é quebra
   assert.equal(p.maiorAtraso, 61);
-  assert.equal(p.kgPreterido, 100);
-  assert.equal(p.valor, 1000);
+  assert.equal(p.valor, 21010); // 2 x 1050,5 kg divergentes x 10
 });
 
 test('diferença mínima de dias filtra', () => {

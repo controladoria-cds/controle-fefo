@@ -115,9 +115,7 @@
       const parados = [...p.parados].sort((a, b) => a.val - b.val);
       const kgParado = parados.reduce((t, e) => t + e.kg, 0);
       const custo = custos.get(p.sku) ?? null;
-      // Só é "preterido" o que caberia na carga: o menor entre o que saiu errado e o que ficou.
-      const kgPreterido = Math.min(p.kgFora, kgParado);
-      return { ...p, parados, kgParado, kgPreterido, custo, valor: custo === null ? 0 : kgPreterido * custo, vence: parados[0].val };
+      return { ...p, parados, kgParado, custo, valor: custo === null ? 0 : p.kgFora * custo, vence: parados[0].val };
     });
     return { produtos: afetados, todos };
   }

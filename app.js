@@ -155,16 +155,18 @@
     const aderencia = expedido ? 100 * (1 - fora / expedido) : null;
     const semArea = !f.getAll('area').length;
     const paletes = visiveis.reduce((t, p) => t + p.parados.length, 0);
-    const valor = soma(visiveis, 'valor');
-    const semCusto = visiveis.filter((p) => p.custo === null).length;
+    const valorExpedido = todos.reduce((t, p) => t + p.kgExpedido * (dados.custos.get(p.sku) ?? 0), 0);
+    const semCusto = todos.filter((p) => !dados.custos.has(p.sku)).length;
     $('#conclusao').textContent = semArea ? 'Marque ao menos uma área de estoque'
       : !expedido ? 'Nenhuma expedição com esses filtros'
         : !visiveis.length ? 'Nenhuma quebra de FEFO com esses filtros'
           : paletes === 1 ? '1 palete antigo precisa sair primeiro'
             : `${inteiro.format(paletes)} paletes antigos precisam sair primeiro`;
     $('#k-aderencia').textContent = semArea || aderencia === null ? '–' : `${pct.format(aderencia)}%`;
-    $('#k-kg').textContent = semArea ? '–' : kg(fora);
-    $('#k-valor').textContent = semArea ? '–' : reais.format(valor);
+    $('#k-exp-kg').textContent = kg(expedido);
+    $('#k-exp-valor').textContent = reais.format(valorExpedido);
+    $('#k-div-kg').textContent = semArea ? '–' : kg(fora);
+    $('#k-div-valor').textContent = semArea ? '–' : reais.format(soma(visiveis, 'valor'));
     $('#k-produtos').textContent = semArea ? '–' : inteiro.format(visiveis.length);
     $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
     $('#baixar').disabled = !visiveis.length;
@@ -200,7 +202,7 @@
 
   const COLUNAS = [
     ['desc', 'Produto'], ['vence', 'Mais antigo parado vence em'], ['maiorAtraso', 'Maior diferença'],
-    ['kgFora', 'Saiu fora de ordem'], ['kgParado', 'Antigo parado'], ['valor', 'Valor preterido'],
+    ['kgFora', 'Saiu fora de ordem'], ['kgParado', 'Antigo parado'], ['valor', 'Valor divergente'],
   ];
 
   function ordenados() {
