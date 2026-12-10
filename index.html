@@ -23,7 +23,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Se
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; opacity: .5; }
-h1, h2, h3, h4 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.25; text-wrap: balance; }
 h2 { font-size: 22px; }
 h3 { font-size: 16px; }
 h4 { font-size: 13px; margin-bottom: var(--s2); }
@@ -34,7 +34,7 @@ h4 { font-size: 13px; margin-bottom: var(--s2); }
 .topo h1 { font-size: 16px; }
 .topo h1 span { font-weight: 400; margin-left: var(--s2); }
 .topo p { margin: 0; color: #cdd5ee; font-size: 13px; }
-.botao-topo { background: transparent; color: #fff; border: 1px solid #8492bd; border-radius: 2px; padding: 6px var(--s3); }
+.botao-topo { background: transparent; color: #fff; border: 1px solid #8492bd; border-radius: 2px; padding: var(--s2) var(--s3); }
 .botao-topo:hover { background: var(--accent-hover); }
 
 main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
@@ -48,7 +48,7 @@ main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
 .soltar strong { background: var(--accent); color: #fff; border-radius: 2px; padding: 10px var(--s5); }
 .soltar span { color: var(--muted); }
 .progresso:empty, .erro:empty { display: none; }
-.erro { color: var(--critico) !important; font-weight: 600; }
+.erro { white-space: pre-line; color: var(--critico) !important; font-weight: 600; }
 .lista-arquivos { list-style: none; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
 .lista-arquivos li { display: grid; grid-template-columns: 1fr auto; padding: var(--s3) var(--s4); }
 .lista-arquivos li + li { border-top: 1px solid var(--line); }
@@ -73,7 +73,7 @@ main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: var(--s1); font-size: 12px; color: var(--muted); }
 #areas { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); min-height: 34px; align-items: center; }
-#areas label { display: flex; align-items: center; gap: 6px; text-transform: capitalize; cursor: pointer; }
+#areas label { display: flex; align-items: center; gap: var(--s2); text-transform: capitalize; cursor: pointer; }
 input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 
 .bloco { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: var(--s4); margin-bottom: var(--s4); }
@@ -85,7 +85,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .botao-leve:hover { background: var(--sel); }
 
 .barras { list-style: none; margin: var(--s3) 0 0; padding: 0; }
-.barras li { display: grid; grid-template-columns: 120px 1fr 100px; align-items: center; gap: var(--s3); padding: 5px 0; font-size: 13px; }
+.barras li { display: grid; grid-template-columns: 120px 1fr 100px; align-items: center; gap: var(--s3); padding: 4px 0; font-size: 13px; }
 .trilho i { display: block; height: 14px; background: var(--accent);  }
 .valor { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -133,7 +133,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 }
 .excluidos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); width: 100%; margin: 0; padding: 0; list-style: none; }
 .excluidos:empty { display: none; }
-.excluidos::before { content: "Desconsiderando:"; align-self: center; color: var(--muted); font-size: 12px; }
+.excluidos::before { content: "Sem os clientes:"; align-self: center; color: var(--muted); font-size: 12px; }
 .excluidos button { margin: 0; }
 
 .acoes { display: flex; gap: var(--s2); margin-left: auto; }

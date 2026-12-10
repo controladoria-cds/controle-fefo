@@ -48,7 +48,7 @@
         problemas.push(`${a.name}: ${e.message}`);
       }
     }
-    $('#erro').textContent = problemas.join(' ');
+    $('#erro').textContent = problemas.join('\n');
     const n = ['saidas', 'estoque', 'custos'].filter((t) => dados[t]).length;
     $('#progresso').textContent = n === 3 ? '' : `${n} de 3 carregados`;
     if (n === 3 && !problemas.length) abrirPainel();
