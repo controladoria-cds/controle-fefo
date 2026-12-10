@@ -255,7 +255,7 @@
             desenharTabela();
             $(`[data-sku="${CSS.escape(p.sku)}"]`).focus();
           },
-        }, p.desc), el('small', {}, `${p.sku} - ${p.temp.toLowerCase()}`)),
+        }, `${p.sku} - ${p.desc}`), el('small', {}, p.temp.toLowerCase())),
         el('td', { class: F.dia(p.vence) - hoje <= 15 ? 'num urgente' : 'num' }, emDias(p.vence)),
         el('td', { class: 'num' }, dias(p.maiorAtraso)),
         el('td', { class: 'num' }, kg(p.kgFora)),
@@ -354,7 +354,7 @@
 
     const produtos = ordenados().map((p) => el('details', {},
       el('summary', {},
-        el('span', {}, el('b', {}, p.desc), ` ${p.sku}`),
+        el('span', {}, el('b', {}, `${p.sku} - ${p.desc}`)),
         el('span', {}, F.dia(p.vence) > hoje ? `Vence em ${emDias(p.vence)}` : emDias(p.vence)),
         el('span', {}, `Divergente ${kg(p.kgFora)}`),
         el('span', {}, `Parado ${kg(p.kgParado)}`),
