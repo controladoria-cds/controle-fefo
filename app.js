@@ -207,7 +207,7 @@
     // A barra mostra o peso: entre os primeiros o % costuma empatar em 100 e não diferencia nada.
     const maior = Math.max(...top.map((p) => p.kgFora));
     $('#top').replaceChildren(...top.map((p) => el('li', {},
-      el('span', { class: 'nome', title: `${p.sku} ${p.desc}` }, p.desc),
+      el('span', { class: 'nome', title: `${p.sku} - ${p.desc}` }, `${p.sku} - ${p.desc}`),
       el('span', { class: 'trilho' }, barra(p.kgFora / maior)),
       el('span', { class: 'valor' }, `${pct.format(100 * parte(p))}%`),
       el('span', { class: 'valor' }, kg(p.kgFora)))));
