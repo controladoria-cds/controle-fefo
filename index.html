@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d2b53">
+  <title>Controle FEFO · CD MI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <h1>Controle FEFO <span>CD MI</span></h1>
+    <p id="periodo"></p>
+    <button type="button" id="trocar" class="botao-topo" hidden>Trocar arquivos</button>
+  </header>
+
+  <main id="conteudo">
+    <section id="entrada" class="entrada">
+      <h2>Carregue os 3 relatórios para ver as quebras de FEFO</h2>
+      <p>Os arquivos são lidos no seu computador. Nada é enviado para a internet.</p>
+      <label class="soltar" id="soltar">
+        <input type="file" id="arquivos" accept=".csv" multiple>
+        <strong>Escolher arquivos CSV</strong>
+        <span>ou arraste os três para cá</span>
+      </label>
+      <p id="progresso" class="progresso" aria-live="polite"></p>
+      <ul class="lista-arquivos">
+        <li data-tipo="saidas"><b>Rastreabilidade</b><span>WYMS-EXPORT-DLG0601058W: o que saiu</span><em>falta</em></li>
+        <li data-tipo="estoque"><b>Pesquisa SKU</b><span>WYMS-EXPORT-DLG0405283W: o que está no CD</span><em>falta</em></li>
+        <li data-tipo="custos"><b>Custo médio</b><span>CONCILIACAO_VFILIAL</span><em>falta</em></li>
+      </ul>
+      <p id="erro" class="erro" role="alert"></p>
+    </section>
+
+    <div id="painel" hidden>
+      <h2 id="conclusao" tabindex="-1" aria-live="polite"></h2>
+      <dl class="indicadores">
+        <div class="principal"><dt>Aderência FEFO (peso expedido na ordem certa)</dt><dd id="k-aderencia"></dd></div>
+        <div><dt>Peso que saiu fora de ordem</dt><dd id="k-kg"></dd></div>
+        <div><dt>Estoque antigo preterido, a custo médio<span id="sem-custo"></span></dt><dd id="k-valor"></dd></div>
+        <div><dt>Produtos com quebra</dt><dd id="k-produtos"></dd></div>
+      </dl>
+
+      <form class="filtros" id="filtros">
+        <label>Buscar produto
+          <input type="search" name="busca" placeholder="Código ou descrição…" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Temperatura
+          <select name="temp"><option value="">Todas</option></select>
+        </label>
+        <label>Diferença de validade
+          <select name="minDias">
+            <option value="1">1 dia ou mais</option>
+            <option value="7">7 dias ou mais</option>
+            <option value="15">15 dias ou mais</option>
+            <option value="30">30 dias ou mais</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Estoque que conta como disponível</legend>
+          <div id="areas"></div>
+        </fieldset>
+      </form>
+
+      <section class="bloco" id="bloco-grafico">
+        <h3 id="titulo-grafico"></h3>
+        <ol id="grafico" class="barras"></ol>
+      </section>
+
+      <section class="bloco">
+        <div class="cabeca-bloco">
+          <h3>Produtos com quebra</h3>
+          <button type="button" id="baixar" class="botao">Baixar paletes para expedir (CSV)</button>
+        </div>
+        <p class="ajuda">Abra um produto para ver o que saiu e quais paletes mais antigos ficaram.</p>
+        <div class="rolagem">
+          <table id="tabela">
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" id="mais" class="botao-leve" hidden></button>
+      </section>
+    </div>
+  </main>
+
+  <script src="fefo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

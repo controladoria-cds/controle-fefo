@@ -1,0 +1,255 @@
+(function () {
+  const F = globalThis.Fefo;
+  const $ = (s) => document.querySelector(s);
+  const dados = {};
+  const abertos = new Set();
+  let visiveis = [];
+  let limite = 50;
+  let ordem = { chave: 'valor', desc: true };
+  let hoje = 0; // dia da foto do estoque
+
+  const nf = (casas) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: casas, minimumFractionDigits: casas });
+  const inteiro = nf(0);
+  const pct = nf(1);
+  const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const dataBR = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
+  const d = (t) => dataBR.format(t);
+  const kg = (v) => `${inteiro.format(v)} kg`;
+  const dias = (n) => `${inteiro.format(n)}\u00a0${n === 1 ? 'dia' : 'dias'}`;
+  const emDias = (t) => { const n = F.dia(t) - hoje; return n < 0 ? 'vencido' : n === 0 ? 'vence hoje' : dias(n); };
+
+  function el(tag, attrs, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    n.append(...filhos);
+    return n;
+  }
+
+  // ---------- entrada ----------
+  async function carregar(arquivos) {
+    $('#erro').textContent = '';
+    $('#progresso').textContent = 'Lendo arquivos…';
+    const problemas = [];
+    for (const a of arquivos) {
+      try {
+        const texto = F.decodificar(await a.arrayBuffer());
+        const tipo = F.tipoDe(texto);
+        if (!tipo) throw new Error('não é um dos 3 relatórios esperados.');
+        const lido = { saidas: F.lerSaidas, estoque: F.lerEstoque, custos: F.lerCustos }[tipo](texto);
+        if (!(lido.length ?? lido.size)) throw new Error('não tem linhas válidas.');
+        dados[tipo] = lido;
+        const li = $(`[data-tipo="${tipo}"]`);
+        li.classList.add('ok');
+        li.querySelector('em').textContent = 'carregado';
+      } catch (e) {
+        problemas.push(`${a.name}: ${e.message}`);
+      }
+    }
+    $('#erro').textContent = problemas.join(' ');
+    const n = ['saidas', 'estoque', 'custos'].filter((t) => dados[t]).length;
+    $('#progresso').textContent = n === 3 ? '' : `${n} de 3 carregados.`;
+    if (n === 3 && !problemas.length) abrirPainel();
+  }
+
+  $('#arquivos').addEventListener('change', (e) => { carregar([...e.target.files]); e.target.value = ''; });
+  const zona = $('#soltar');
+  for (const ev of ['dragover', 'drop']) window.addEventListener(ev, (e) => e.preventDefault());
+  zona.addEventListener('dragover', () => zona.classList.add('sobre'));
+  zona.addEventListener('dragleave', () => zona.classList.remove('sobre'));
+  zona.addEventListener('drop', (e) => { zona.classList.remove('sobre'); carregar([...e.dataTransfer.files]); });
+  $('#trocar').addEventListener('click', () => {
+    $('#painel').hidden = true;
+    $('#trocar').hidden = true;
+    $('#entrada').hidden = false;
+    $('#arquivos').focus();
+  });
+
+  // ---------- painel ----------
+  const AREAS_PADRAO = ['ARMAZEM', 'PICKING'];
+  const AREAS_NAO_VENDAVEIS = ['AVARIA', 'PERDA E DETERIORADOS', 'DOCAS'];
+
+  function abrirPainel() {
+    hoje = F.dia(dados.estoque.reduce((m, e) => Math.max(m, e.criado), 0));
+    let ini = Infinity;
+    let fim = 0;
+    for (const s of dados.saidas) { ini = Math.min(ini, s.aviso); fim = Math.max(fim, s.aviso); }
+    $('#periodo').textContent = `Faturado de ${d(ini)} a ${d(fim)} · comparado com o estoque de ${d(hoje * 86400000)} (paletes que já saíram não entram)`;
+
+    const temp = $('[name="temp"]');
+    temp.length = 1;
+    [...new Set(dados.saidas.map((s) => s.temp))].sort().forEach((t) => temp.append(new Option(t.toLowerCase(), t)));
+
+    const areas = [...new Set(dados.estoque.map((e) => e.area))].filter((a) => !AREAS_NAO_VENDAVEIS.includes(a)).sort();
+    $('#areas').replaceChildren(...areas.map((a) => el('label', {},
+      el('input', { type: 'checkbox', name: 'area', value: a, checked: AREAS_PADRAO.includes(a) }), a.toLowerCase())));
+
+    $('#entrada').hidden = true;
+    $('#painel').hidden = false;
+    $('#trocar').hidden = false;
+    atualizar();
+    $('#conclusao').focus({ preventScroll: true });
+  }
+
+  const form = $('#filtros');
+  form.addEventListener('input', () => { limite = 50; atualizar(); });
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  const normal = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+  function atualizar() {
+    const f = new FormData(form);
+    const r = F.analisar(dados, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
+    const termo = normal(String(f.get('busca')).trim());
+    const passa = (p) => (!f.get('temp') || p.temp === f.get('temp')) && (!termo || normal(`${p.sku} ${p.desc}`).includes(termo));
+    const todos = r.todos.filter(passa);
+    visiveis = r.produtos.filter(passa);
+
+    const soma = (l, k) => l.reduce((t, p) => t + p[k], 0);
+    const expedido = soma(todos, 'kgExpedido');
+    const fora = soma(visiveis, 'kgFora');
+    const aderencia = expedido ? 100 * (1 - fora / expedido) : null;
+    const semArea = !f.getAll('area').length;
+    const paletes = visiveis.reduce((t, p) => t + p.parados.length, 0);
+    const valor = soma(visiveis, 'valor');
+    const semCusto = visiveis.filter((p) => p.custo === null).length;
+    $('#conclusao').textContent = semArea ? 'Marque ao menos uma área de estoque'
+      : !expedido ? 'Nenhuma expedição com esses filtros'
+        : !visiveis.length ? 'Nenhuma quebra de FEFO com esses filtros'
+          : paletes === 1 ? '1 palete antigo precisa sair primeiro'
+            : `${inteiro.format(paletes)} paletes antigos precisam sair primeiro`;
+    $('#k-aderencia').textContent = semArea || aderencia === null ? '–' : `${pct.format(aderencia)}%`;
+    $('#k-kg').textContent = semArea ? '–' : kg(fora);
+    $('#k-valor').textContent = semArea ? '–' : reais.format(valor);
+    $('#k-produtos').textContent = semArea ? '–' : inteiro.format(visiveis.length);
+    $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
+    $('#baixar').disabled = !visiveis.length;
+    desenharGrafico();
+    desenharTabela();
+  }
+
+  // Faixas de diferença de validade: separa erro de poucos dias de quebra grave.
+  const FAIXAS = [[1, 3, '1 a 3 dias'], [4, 6, '4 a 6 dias'], [7, 14, '7 a 14 dias'], [15, 29, '15 a 29 dias'], [30, Infinity, '30 dias ou mais']];
+
+  function desenharGrafico() {
+    const pesos = FAIXAS.map(() => 0);
+    for (const p of visiveis) {
+      for (const s of p.saidas) pesos[FAIXAS.findIndex(([a, b]) => s.atraso >= a && s.atraso <= b)] += s.kg;
+    }
+    const total = pesos.reduce((t, v) => t + v, 0);
+    $('#bloco-grafico').hidden = !total;
+    if (!total) return;
+    const maior = Math.max(...pesos);
+    const i = pesos.indexOf(maior);
+    $('#titulo-grafico').textContent = `${pct.format(100 * maior / total)}% do peso fora de ordem tem diferença de ${FAIXAS[i][2]}`;
+    $('#grafico').replaceChildren(...FAIXAS.map(([, , nome], j) => el('li', {},
+      el('span', {}, nome),
+      el('span', { class: 'trilho' }, barra(pesos[j] / maior)),
+      el('span', { class: 'valor' }, kg(pesos[j])))));
+  }
+
+  function barra(fracao) {
+    const i = el('i');
+    i.style.width = `${100 * fracao}%`;
+    return i;
+  }
+
+  const COLUNAS = [
+    ['desc', 'Produto'], ['vence', 'Mais antigo parado vence em'], ['maiorAtraso', 'Maior diferença'],
+    ['kgFora', 'Saiu fora de ordem'], ['kgParado', 'Antigo parado'], ['valor', 'Valor preterido'],
+  ];
+
+  function ordenados() {
+    const { chave, desc } = ordem;
+    return [...visiveis].sort((a, b) => (desc ? -1 : 1) *
+      (typeof a[chave] === 'string' ? a[chave].localeCompare(b[chave], 'pt-BR') : a[chave] - b[chave]));
+  }
+
+  function desenharTabela() {
+    $('#tabela thead tr').replaceChildren(...COLUNAS.map(([chave, rotulo]) => el('th', {
+      scope: 'col', class: chave === 'desc' ? false : 'num',
+      'aria-sort': ordem.chave === chave ? (ordem.desc ? 'descending' : 'ascending') : false,
+    }, el('button', {
+      type: 'button', 'data-col': chave,
+      onclick: () => {
+        ordem = { chave, desc: ordem.chave === chave ? !ordem.desc : !['desc', 'vence'].includes(chave) };
+        desenharTabela();
+        $(`[data-col="${chave}"]`).focus();
+      },
+    }, rotulo))));
+
+    const lista = ordenados();
+    const linhas = [];
+    for (const p of lista.slice(0, limite)) {
+      const aberto = abertos.has(p.sku);
+      linhas.push(el('tr', { class: aberto ? 'aberta' : false },
+        el('th', { scope: 'row' }, el('button', {
+          type: 'button', class: 'expandir', 'data-sku': p.sku, 'aria-expanded': String(aberto),
+          onclick: () => {
+            if (aberto) abertos.delete(p.sku); else abertos.add(p.sku);
+            desenharTabela();
+            $(`[data-sku="${CSS.escape(p.sku)}"]`).focus();
+          },
+        }, p.desc), el('small', {}, `${p.sku} · ${p.temp.toLowerCase()}`)),
+        el('td', { class: F.dia(p.vence) - hoje <= 15 ? 'num urgente' : 'num' }, emDias(p.vence)),
+        el('td', { class: 'num' }, dias(p.maiorAtraso)),
+        el('td', { class: 'num' }, kg(p.kgFora)),
+        el('td', { class: 'num' }, kg(p.kgParado)),
+        el('td', { class: 'num' }, p.custo === null ? 'sem custo' : reais.format(p.valor))));
+      if (aberto) linhas.push(el('tr', { class: 'detalhe' }, el('td', { colspan: COLUNAS.length }, detalhe(p))));
+    }
+    if (!lista.length) linhas.push(el('tr', {}, el('td', { colspan: COLUNAS.length, class: 'vazio' }, 'Nada para mostrar. Marque mais áreas de estoque ou reduza a diferença de validade.')));
+    $('#tabela tbody').replaceChildren(...linhas);
+    $('#mais').hidden = lista.length <= limite;
+    $('#mais').textContent = `Mostrar mais ${Math.min(50, lista.length - limite)} de ${lista.length - limite}`;
+  }
+
+  function mini(titulo, cabec, corpo) {
+    return el('div', {}, el('h4', {}, titulo),
+      el('div', { class: 'rolagem alta', tabindex: '0', role: 'region', 'aria-label': titulo },
+        el('table', {},
+          el('thead', {}, el('tr', {}, ...cabec.map((c) => el('th', { scope: 'col' }, c)))),
+          el('tbody', {}, ...corpo.map((l) => el('tr', {}, ...l.map((v) => el('td', {}, v))))))));
+  }
+
+  function detalhe(p) {
+    const saidas = [...p.saidas].sort((a, b) => b.atraso - a.atraso);
+    return el('div', { class: 'comparar' },
+      mini(`Ficou no CD: ${p.parados.length} palete(s) mais antigo(s)`,
+        ['Validade', 'Local', 'Etiqueta do palete', 'Área', 'Caixas', 'Peso'],
+        p.parados.map((e) => [d(e.val), e.local, e.etiqueta, e.area.toLowerCase(), inteiro.format(e.cx), kg(e.kg)])),
+      mini(`Saiu: ${saidas.length} item(ns) com validade mais nova`,
+        ['Validade', 'Dias à frente', 'Palete', 'Carga', 'NF', 'Cliente', 'Caixas', 'Peso'],
+        saidas.map((s) => [d(s.val), inteiro.format(s.atraso), s.palete, s.carga, s.nf, s.cliente, inteiro.format(s.cx), kg(s.kg)])));
+  }
+
+  $('#mais').addEventListener('click', () => { limite += 50; desenharTabela(); });
+
+  // ---------- exportação ----------
+  // Texto iniciado por = + - @ viraria fórmula no Excel; etiqueta longa viraria notação científica.
+  const celula = (v) => {
+    if (typeof v === 'number') return String(v);
+    let t = String(v ?? '');
+    if (/^\d{12,}$/.test(t)) return `="${t}"`;
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+
+  $('#baixar').addEventListener('click', () => {
+    const linhas = [['Código', 'Produto', 'Etiqueta do palete', 'Local', 'Área', 'Validade', 'Dias para vencer', 'Caixas', 'Peso (kg)', 'Validade mais nova que saiu']];
+    for (const p of ordenados()) {
+      const nova = d(p.saidas.reduce((m, s) => Math.max(m, s.val), 0));
+      for (const e of p.parados) {
+        linhas.push([p.sku, p.desc, e.etiqueta, e.local, e.area, d(e.val), F.dia(e.val) - hoje, e.cx, String(e.kg).replace('.', ','), nova]);
+      }
+    }
+    const blob = new Blob(['﻿' + linhas.map((l) => l.map(celula).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'fefo-paletes-para-expedir.csv' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  globalThis.carregarArquivos = carregar; // usado no teste pelo console
+})();
