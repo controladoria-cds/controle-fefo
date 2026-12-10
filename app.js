@@ -62,7 +62,7 @@
   zona.addEventListener('drop', (e) => { zona.classList.remove('sobre'); carregar([...e.dataTransfer.files]); });
   $('#trocar').addEventListener('click', () => {
     $('#painel').hidden = true;
-    $('#trocar').hidden = true;
+    $('#acoes').hidden = true;
     $('#entrada').hidden = false;
     $('#arquivos').focus();
   });
@@ -93,7 +93,7 @@
 
     $('#entrada').hidden = true;
     $('#painel').hidden = false;
-    $('#trocar').hidden = false;
+    $('#acoes').hidden = false;
     atualizar();
     $('#conclusao').focus({ preventScroll: true });
   }
@@ -287,11 +287,64 @@
         linhas.push([p.sku, p.desc, e.etiqueta, e.local, e.area, d(e.val), F.dia(e.val) - hoje, e.cx, String(e.kg).replace('.', ','), nova]);
       }
     }
-    const blob = new Blob(['﻿' + linhas.map((l) => l.map(celula).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = el('a', { href: URL.createObjectURL(blob), download: 'fefo-paletes-para-expedir.csv' });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    baixarArquivo('\uFEFF' + linhas.map((l) => l.map(celula).join(';')).join('\r\n'), 'text/csv;charset=utf-8', 'fefo-paletes-para-expedir.csv');
   });
 
+  // ---------- relatório HTML para divulgar ----------
+  // Um arquivo só, sem script: abre em qualquer navegador (e no celular). Leva os filtros da tela.
+  function montarRelatorio() {
+    const f = new FormData(form);
+    const temp = f.get('temp');
+    const busca = String(f.get('busca')).trim();
+    const criterios = [
+      `Diferença de validade: ${$('[name="minDias"]').selectedOptions[0].text}`,
+      `estoque: ${f.getAll('area').join(', ').toLowerCase() || 'nenhum'}`,
+      temp && `temperatura: ${temp.toLowerCase()}`,
+      busca && `busca: ${busca}`,
+      excluidos.size && `sem os clientes: ${[...excluidos].join(', ')}`,
+    ].filter(Boolean).join(' · ');
+    const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
+    const grafico = copia('#bloco-grafico');
+
+    const produtos = ordenados().map((p) => el('details', {},
+      el('summary', {},
+        el('span', {}, el('b', {}, p.desc), ` ${p.sku}`),
+        el('span', {}, `vence: ${emDias(p.vence)}`),
+        el('span', {}, `saiu: ${kg(p.kgFora)}`),
+        el('span', {}, `parado: ${kg(p.kgParado)}`),
+        el('span', {}, p.custo === null ? 'sem custo' : reais.format(p.valor))),
+      detalhe(p)));
+
+    const corpo = el('body', {},
+      el('header', { class: 'topo' }, el('h1', {}, 'Controle FEFO ', el('span', {}, 'CD MI')), el('p', {}, $('#periodo').textContent)),
+      el('main', {},
+        el('h2', {}, $('#conclusao').textContent),
+        el('p', { class: 'criterios' }, criterios),
+        copia('.indicadores'),
+        ...(grafico.hidden ? [] : [grafico]),
+        el('section', { class: 'bloco relatorio' },
+          el('h3', {}, 'Produtos com quebra'),
+          el('p', { class: 'ajuda' }, 'Quebra: saiu validade mais nova com palete mais antigo do mesmo produto parado no CD. Clique no produto para ver os paletes.'),
+          ...produtos)));
+
+    const cabeca = el('head', {},
+      el('meta', { charset: 'utf-8' }),
+      el('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
+      el('title', {}, `FEFO CD MI · estoque de ${d(hoje * 86400000)}`),
+      copia('style'));
+    return `<!doctype html>\n<html lang="pt-BR">${cabeca.outerHTML}${corpo.outerHTML}</html>`;
+  }
+
+  function baixarArquivo(conteudo, tipo, nome) {
+    const a = el('a', { href: URL.createObjectURL(new Blob([conteudo], { type: tipo })), download: nome });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('#exportar').addEventListener('click', () => {
+    baixarArquivo(montarRelatorio(), 'text/html;charset=utf-8', `fefo-cd-mi-${new Date(hoje * 86400000).toISOString().slice(0, 10)}.html`);
+  });
+
+  globalThis.montarRelatorio = montarRelatorio; // usado no teste pelo console
   globalThis.carregarArquivos = carregar; // usado no teste pelo console
 })();

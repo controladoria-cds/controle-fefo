@@ -10,6 +10,6 @@ Abra `index.html` (duplo clique) e solte os 3 CSVs. Nada sai do computador.
 Saiu validade mais nova, tendo no estoque livre (situação `D`, sem bloqueio, áreas marcadas) palete do mesmo produto que vence antes, não vencido e criado antes do faturamento.
 
 ## Arquivos
-- `index.html`, `estilo.css`, `app.js`: tela.
+- `index.html` (tela e CSS), `app.js`: tela e exportação (HTML e CSV).
 - `fefo.js`: leitura dos CSVs e regra.
 - `teste.mjs`: `node --test teste.mjs`.

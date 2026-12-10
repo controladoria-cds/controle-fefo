@@ -1,6 +1,6 @@
 # Design
 
-Mesma linguagem do `../dashboard`. Tokens em `estilo.css`.
+Mesma linguagem do `../dashboard`. Tokens no `<style>` do `index.html`.
 
 - Fundo cinza claro, blocos brancos com borda fina, quase plano, raios 3 a 6 px.
 - Accent marinho `#1d2b53`; vermelho `--critico` só para vencimento em 15 dias ou menos.
