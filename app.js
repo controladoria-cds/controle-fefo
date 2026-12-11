@@ -29,13 +29,19 @@
   }
 
   // ---------- entrada ----------
+  async function lerTexto(a) {
+    const buf = await a.arrayBuffer();
+    if (!/\.xlsx$/i.test(a.name)) return F.decodificar(buf);
+    return (await Xlsx.ler(buf)).find(F.tipoDe) ?? ''; // a aba que for um dos relatórios
+  }
+
   async function carregar(arquivos) {
     $('#erro').textContent = '';
     $('#progresso').textContent = 'Lendo arquivos';
     const problemas = [];
     for (const a of arquivos) {
       try {
-        const texto = F.decodificar(await a.arrayBuffer());
+        const texto = await lerTexto(a);
         const tipo = F.tipoDe(texto);
         if (!tipo) throw new Error('não é um dos 3 relatórios esperados.');
         const lido = { saidas: F.lerSaidas, estoque: F.lerEstoque, custos: F.lerCustos }[tipo](texto);

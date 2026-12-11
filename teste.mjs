@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fefo.js';
+import './xlsx.js';
+import { deflateRawSync } from 'node:zlib';
 const F = globalThis.Fefo;
 
 const estoque = F.lerEstoque([
@@ -41,4 +43,35 @@ test('arquivo é reconhecido pelo cabeçalho', () => {
   assert.equal(F.tipoDe(cab), 'saidas');
   assert.equal(F.tipoDe('CD_ITEM;CUSTO_MEDIO'), 'custos');
   assert.equal(F.tipoDe('outra;coisa'), null);
+});
+
+// ZIP mínimo: o suficiente para montar um .xlsx fictício
+function zip(arquivos) {
+  const locais = [];
+  const central = [];
+  let pos = 0;
+  for (const [nome, conteudo] of Object.entries(arquivos)) {
+    const dados = deflateRawSync(conteudo);
+    const l = Buffer.alloc(30);
+    l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(8, 8); l.writeUInt32LE(dados.length, 18); l.writeUInt16LE(nome.length, 26);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(dados.length, 20); c.writeUInt16LE(nome.length, 28); c.writeUInt32LE(pos, 42);
+    locais.push(l, Buffer.from(nome), dados);
+    central.push(c, Buffer.from(nome));
+    pos += 30 + nome.length + dados.length;
+  }
+  const f = Buffer.alloc(22);
+  f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(central.length / 2, 10); f.writeUInt32LE(pos, 16);
+  return new Uint8Array(Buffer.concat([...locais, ...central, f])).buffer;
+}
+
+test('xlsx: texto, número, data, célula vazia', async () => {
+  const [texto] = await globalThis.Xlsx.ler(zip({
+    'xl/sharedStrings.xml': '<sst><si><t>CD_ITEM</t></si><si><r><t>CUSTO_</t></r><r><t>MEDIO</t></r></si></sst>',
+    'xl/styles.xml': '<styleSheet><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>'
+      + '<row><c r="A2"><v>123</v></c><c r="B2" s="0"/><c r="C2" t="n"><v>1050.5</v></c><c r="D2" s="1"><v>46082.5</v></c><c r="E2" t="inlineStr"><is><t>A &amp; B</t></is></c></row></sheetData></worksheet>',
+  }));
+  assert.equal(texto, 'CD_ITEM;CUSTO_MEDIO\n123;;1050,5;01/03/2026 12:00:00;A & B');
+  assert.equal(F.tipoDe(texto), 'custos');
 });

@@ -183,8 +183,8 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
       <h2>Importar relatórios</h2>
       <p>Os arquivos não saem deste computador.</p>
       <label class="soltar" id="soltar">
-        <input type="file" id="arquivos" accept=".csv" multiple>
-        <strong>Selecionar arquivos CSV</strong>
+        <input type="file" id="arquivos" accept=".csv,.xlsx" multiple>
+        <strong>Selecionar arquivos CSV ou Excel</strong>
         <span>ou arraste aqui</span>
       </label>
       <p id="progresso" class="progresso" aria-live="polite"></p>
@@ -258,6 +258,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
     </div>
   </main>
 
+  <script src="xlsx.js"></script>
   <script src="fefo.js"></script>
   <script src="app.js"></script>
 </body>

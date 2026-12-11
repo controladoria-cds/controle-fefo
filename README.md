@@ -1,6 +1,6 @@
 # Controle FEFO · CD MI
 
-Site: https://controladoria-cds.github.io/controle-fefo/ (ou abra `index.html`). Solte os 3 CSVs; nada sai do computador.
+Site: https://controladoria-cds.github.io/controle-fefo/ (ou abra `index.html`). Solte os 3 relatórios (CSV ou .xlsx); nada sai do computador.
 
 - Rastreabilidade `WYMS-EXPORT-DLG0601058W`: o que saiu (só `EXPEDICO`).
 - Pesquisa SKU `WYMS-EXPORT-DLG0405283W`: estoque atual.
@@ -12,4 +12,5 @@ Saiu validade mais nova, tendo no estoque livre (situação `D`, sem bloqueio, �
 ## Arquivos
 - `index.html` (tela e CSS), `app.js`: tela e exportação (HTML e CSV).
 - `fefo.js`: leitura dos CSVs e regra.
+- `xlsx.js`: converte .xlsx no formato dos CSVs.
 - `teste.mjs`: `node --test teste.mjs`.
