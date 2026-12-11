@@ -88,6 +88,11 @@
     temp.length = 1;
     [...new Set(dados.saidas.map((s) => s.temp))].sort().forEach((t) => temp.append(new Option(t.toLowerCase(), t)));
 
+    const local = $('[name="local"]');
+    local.length = 1;
+    [...new Set(dados.estoque.map((e) => e.srp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))
+      .forEach((l) => local.append(new Option(l)));
+
     const areas = [...new Set(dados.estoque.map((e) => e.area))].filter((a) => !AREAS_NAO_VENDAVEIS.includes(a)).sort();
     $('#areas').replaceChildren(...areas.map((a) => el('label', {},
       el('input', { type: 'checkbox', name: 'area', value: a, checked: AREAS_PADRAO.includes(a) }), a.toLowerCase())));
@@ -149,7 +154,9 @@
   function atualizar() {
     const f = new FormData(form);
     const saidas = dados.saidas.filter((s) => !excluidos.has(s.cliente));
-    const r = F.analisar({ ...dados, saidas }, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
+    // Local vale para o estoque parado (a expedição não traz Local SRP).
+    const estoque = dados.estoque.filter((e) => !f.get('local') || e.srp === f.get('local'));
+    const r = F.analisar({ ...dados, saidas, estoque }, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
     const termo = normal(String(f.get('busca')).trim());
     const passa = (p) => (!f.get('temp') || p.temp === f.get('temp')) && (!termo || normal(`${p.sku} ${p.desc}`).includes(termo));
     const todos = r.todos.filter(passa);
@@ -360,6 +367,7 @@
       `Diferença mínima: ${$('[name="minDias"]').selectedOptions[0].text}`,
       `estoque: ${f.getAll('area').join(', ').toLowerCase() || 'nenhum'}`,
       temp && `temperatura: ${temp.toLowerCase()}`,
+      f.get('local') && `local: ${f.get('local')}`,
       busca && `busca: ${busca}`,
       excluidos.size && `sem os clientes: ${[...excluidos].join(', ')}`,
     ].filter(Boolean).join(' | ');
