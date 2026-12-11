@@ -40,7 +40,9 @@
       kg: 'PESO', val: 'DATA DE VALIDADE', situacao: 'SITUAÇÃO', criado: 'DATA DE CRIAÇÃO', area: 'ÁREA',
       locBloq: 'LOC. BLOQ.', bloqueio: 'BLOQUEIO ATUAL - GRUPO',
     });
+    const srp = cab.findIndex((n) => n.trim() === 'LOC. SRP'); // opcional: só exibição
     return resto.map((p) => ({
+      srp: p[srp] || '',
       etiqueta: p[c.etiqueta], local: p[c.local], sku: p[c.sku], desc: p[c.desc], cx: num(p[c.cx]), kg: num(p[c.kg]),
       val: data(p[c.val]), criado: data(p[c.criado]), area: p[c.area],
       livre: p[c.situacao] === 'D' && p[c.locBloq] === 'N' && !p[c.bloqueio],

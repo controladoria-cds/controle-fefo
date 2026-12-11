@@ -65,6 +65,12 @@ function zip(arquivos) {
   return new Uint8Array(Buffer.concat([...locais, ...central, f])).buffer;
 }
 
+test('estoque: LOC. SRP é opcional', () => {
+  const cab = 'ETIQUETA PALETE;LOCALIZAÇÃO;COD. PRODUTO;PRODUTO;QTD CX;PESO;DATA DE VALIDADE;SITUAÇÃO;DATA DE CRIAÇÃO;ÁREA;LOC. BLOQ.;BLOQUEIO ATUAL - GRUPO;LOC. SRP';
+  assert.equal(F.lerEstoque(`${cab}\nA;C01;1;X;10;1,0;01/03/2027;D;01/12/2026 08:00:00;ARMAZEM;N;;1135`)[0].srp, '1135');
+  assert.equal(estoque[0].srp, '');
+});
+
 test('xlsx: texto, número, data, célula vazia', async () => {
   const [texto] = await globalThis.Xlsx.ler(zip({
     'xl/sharedStrings.xml': '<sst><si><t>CD_ITEM</t></si><si><r><t>CUSTO_</t></r><r><t>MEDIO</t></r></si></sst>',
