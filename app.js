@@ -88,19 +88,12 @@
     temp.length = 1;
     [...new Set(dados.saidas.map((s) => s.temp))].sort().forEach((t) => temp.append(new Option(t.toLowerCase(), t)));
 
-    const local = $('[name="local"]');
-    local.length = 1;
-    [...new Set(dados.estoque.map((e) => e.srp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))
-      .forEach((l) => local.append(new Option(l)));
-
     const areas = [...new Set(dados.estoque.map((e) => e.area))].filter((a) => !AREAS_NAO_VENDAVEIS.includes(a)).sort();
     $('#areas').replaceChildren(...areas.map((a) => el('label', {},
       el('input', { type: 'checkbox', name: 'area', value: a, checked: AREAS_PADRAO.includes(a) }), a.toLowerCase())));
 
-    clientes = new Set(dados.saidas.map((s) => s.cliente));
-    $('#clientes').replaceChildren(...[...clientes].sort().map((c) => new Option(c)));
-    excluidos.clear();
-    desenharExcluidos();
+    exCliente.preencher(dados.saidas.map((s) => s.cliente));
+    exLocal.preencher(dados.estoque.map((e) => e.srp).filter(Boolean));
 
     $('#entrada').hidden = true;
     $('#painel').hidden = false;
@@ -115,47 +108,60 @@
 
   const normal = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-  // ---------- exceto cliente ----------
-  const excluidos = new Set();
-  let clientes = new Set();
-  const exceto = $('#exceto');
+  // ---------- exceto cliente / local ----------
+  function filtroExceto(campo, lista, marcados) {
+    const excluidos = new Set();
+    let opcoes = new Set();
 
-  function excluir(nome) {
-    excluidos.add(nome);
-    exceto.value = '';
-    limite = 50;
-    desenharExcluidos();
-    atualizar();
-  }
+    function excluir(nome) {
+      excluidos.add(nome);
+      campo.value = '';
+      limite = 50;
+      desenhar();
+      atualizar();
+    }
 
-  function desenharExcluidos() {
-    $('#excluidos').replaceChildren(...[...excluidos].map((c) => el('li', {},
-      el('button', {
-        type: 'button', class: 'botao-leve', 'aria-label': `Voltar a considerar ${c}`,
-        onclick: () => { excluidos.delete(c); desenharExcluidos(); atualizar(); exceto.focus(); },
-      }, `${c} ×`))));
-  }
+    function desenhar() {
+      marcados.replaceChildren(...[...excluidos].map((c) => el('li', {},
+        el('button', {
+          type: 'button', class: 'botao-leve', 'aria-label': `Voltar a considerar ${c}`,
+          onclick: () => { excluidos.delete(c); desenhar(); atualizar(); campo.focus(); },
+        }, `${c} ×`))));
+    }
 
-  // Escolher na lista dispara "insertReplacementText" (ou sem tipo); digitar só vale com Enter/saída do campo,
-  // senão um nome que é começo de outro entraria no meio da digitação.
-  exceto.addEventListener('input', (e) => {
-    if ((!e.inputType || e.inputType === 'insertReplacementText') && clientes.has(exceto.value)) excluir(exceto.value);
-  });
-  function confirmar() {
-    const termo = normal(exceto.value.trim());
-    if (!termo) return;
-    const achados = [...clientes].filter((c) => normal(c).includes(termo));
-    const exato = achados.find((c) => normal(c) === termo);
-    if (exato || achados.length === 1) excluir(exato || achados[0]);
+    // Escolher na lista dispara "insertReplacementText" (ou sem tipo); digitar só vale com Enter/saída do campo,
+    // senão um nome que é começo de outro entraria no meio da digitação.
+    campo.addEventListener('input', (e) => {
+      if ((!e.inputType || e.inputType === 'insertReplacementText') && opcoes.has(campo.value)) excluir(campo.value);
+    });
+    function confirmar() {
+      const termo = normal(campo.value.trim());
+      if (!termo) return;
+      const achados = [...opcoes].filter((c) => normal(c).includes(termo));
+      const exato = achados.find((c) => normal(c) === termo);
+      if (exato || achados.length === 1) excluir(exato || achados[0]);
+    }
+    campo.addEventListener('change', confirmar);
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } });
+
+    return {
+      excluidos,
+      preencher(valores) {
+        opcoes = new Set(valores);
+        lista.replaceChildren(...[...opcoes].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map((c) => new Option(c)));
+        excluidos.clear();
+        desenhar();
+      },
+    };
   }
-  exceto.addEventListener('change', confirmar);
-  exceto.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } });
+  const exCliente = filtroExceto($('#exceto'), $('#clientes'), $('#excluidos'));
+  const exLocal = filtroExceto($('#exceto-local'), $('#locais'), $('#locais-excluidos'));
 
   function atualizar() {
     const f = new FormData(form);
-    const saidas = dados.saidas.filter((s) => !excluidos.has(s.cliente));
+    const saidas = dados.saidas.filter((s) => !exCliente.excluidos.has(s.cliente));
     // Local vale para o estoque parado (a expedição não traz Local SRP).
-    const estoque = dados.estoque.filter((e) => !f.get('local') || e.srp === f.get('local'));
+    const estoque = dados.estoque.filter((e) => !exLocal.excluidos.has(e.srp));
     const r = F.analisar({ ...dados, saidas, estoque }, { areas: new Set(f.getAll('area')), minDias: Number(f.get('minDias')) });
     const termo = normal(String(f.get('busca')).trim());
     const passa = (p) => (!f.get('temp') || p.temp === f.get('temp')) && (!termo || normal(`${p.sku} ${p.desc}`).includes(termo));
@@ -367,9 +373,9 @@
       `Diferença mínima: ${$('[name="minDias"]').selectedOptions[0].text}`,
       `estoque: ${f.getAll('area').join(', ').toLowerCase() || 'nenhum'}`,
       temp && `temperatura: ${temp.toLowerCase()}`,
-      f.get('local') && `local: ${f.get('local')}`,
+      exLocal.excluidos.size && `sem os locais: ${[...exLocal.excluidos].join(', ')}`,
       busca && `busca: ${busca}`,
-      excluidos.size && `sem os clientes: ${[...excluidos].join(', ')}`,
+      exCliente.excluidos.size && `sem os clientes: ${[...exCliente.excluidos].join(', ')}`,
     ].filter(Boolean).join(' | ');
     const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
     const grafico = copia('#bloco-grafico');

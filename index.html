@@ -149,7 +149,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 }
 .excluidos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); width: 100%; margin: 0; padding: 0; list-style: none; }
 .excluidos:empty { display: none; }
-.excluidos::before { content: "Sem os clientes:"; align-self: center; color: var(--muted); font-size: 12px; }
+.excluidos::before { content: attr(data-titulo); align-self: center; color: var(--muted); font-size: 12px; }
 .excluidos button { margin: 0; }
 
 .acoes { display: flex; gap: var(--s2); margin-left: auto; }
@@ -220,14 +220,16 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
             <option value="30">30 dias ou mais</option>
           </select>
         </label>
-        <label>Local
-          <select name="local"><option value="">Todos</option></select>
+        <label>Exceto local
+          <input type="search" id="exceto-local" list="locais" placeholder="Local SRP" autocomplete="off" spellcheck="false">
         </label>
+        <datalist id="locais"></datalist>
         <label>Exceto cliente
           <input type="search" id="exceto" list="clientes" placeholder="Nome do cliente" autocomplete="off" spellcheck="false">
         </label>
         <datalist id="clientes"></datalist>
-        <ul id="excluidos" class="excluidos" aria-label="Clientes desconsiderados"></ul>
+        <ul id="excluidos" class="excluidos" data-titulo="Sem os clientes:" aria-label="Clientes desconsiderados"></ul>
+        <ul id="locais-excluidos" class="excluidos" data-titulo="Sem os locais:" aria-label="Locais desconsiderados"></ul>
         <fieldset>
           <legend>Áreas de estoque</legend>
           <div id="areas"></div>
