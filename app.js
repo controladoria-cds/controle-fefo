@@ -70,6 +70,9 @@
     $('#painel').hidden = true;
     $('#acoes').hidden = true;
     $('#entrada').hidden = false;
+    $('#dia-salvo').hidden = true;
+    vendo = null;
+    desenharHistorico();
     $('#arquivos').focus();
   });
 
@@ -184,49 +187,61 @@
   }
 
   // ---------- histórico (até 5 dias) ----------
+  // Guarda a página inteira do dia (o mesmo HTML do "Exportar HTML") comprimida, e mostra no topo.
   const CHAVE_HIST = 'fefo-historico';
   const MAX_DIAS = 5;
-  let atual = null; // números da tela, com os filtros de agora
-  function lerHistorico() {
-    try { return JSON.parse(localStorage.getItem(CHAVE_HIST)) || []; } catch { return []; }
-  }
+  let atual = null; // aderência da tela, com os filtros de agora
+  let vendo = null; // dia salvo aberto (ISO) ou null = hoje
+  const lerHistorico = () => { try { return JSON.parse(localStorage.getItem(CHAVE_HIST)) || []; } catch { return []; } };
   const diaISO = () => new Date(hoje * 86400000).toISOString().slice(0, 10);
-  const dataISO = (iso) => d(Date.parse(iso));
+  const dataCurta = (iso) => d(Date.parse(iso)).slice(0, 5);
+  const fluxo = async (entrada, TransformStream) => new Response(entrada.pipeThrough(new TransformStream)).arrayBuffer();
+  async function comprimir(texto) {
+    const b = new Uint8Array(await fluxo(new Blob([texto]).stream(), CompressionStream.bind(null, 'gzip')));
+    let t = '';
+    for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
+    return btoa(t);
+  }
+  const descomprimir = async (b64) => new TextDecoder().decode(await fluxo(
+    new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]).stream(), DecompressionStream.bind(null, 'gzip')));
 
-  $('#salvar-dia').addEventListener('click', () => {
+  $('#salvar-dia').addEventListener('click', async () => {
     if (!atual) return;
-    // mesmo dia de estoque substitui o anterior; guarda só os 5 mais recentes
     const lista = lerHistorico().filter((h) => h.dia !== diaISO());
-    lista.push({ dia: diaISO(), ...atual, criterios: criterios() });
+    lista.push({ dia: diaISO(), aderencia: atual.aderencia, gz: await comprimir(montarRelatorio()) });
     lista.sort((a, b) => a.dia.localeCompare(b.dia));
-    try { localStorage.setItem(CHAVE_HIST, JSON.stringify(lista.slice(-MAX_DIAS))); } catch { /* sem armazenamento */ }
+    try { localStorage.setItem(CHAVE_HIST, JSON.stringify(lista.slice(-MAX_DIAS))); }
+    catch { $('#erro').textContent = 'Não foi possível salvar: o navegador está sem espaço.'; }
     desenharHistorico();
   });
   $('#limpar-historico').addEventListener('click', () => {
     if (!confirm('Apagar todo o histórico salvo neste navegador?')) return;
     try { localStorage.removeItem(CHAVE_HIST); } catch { /* ignora */ }
-    desenharHistorico();
+    verDia(null);
   });
+
+  async function verDia(iso) {
+    vendo = iso;
+    const salvo = iso && lerHistorico().find((h) => h.dia === iso);
+    if (iso && !salvo) vendo = null;
+    const frame = $('#dia-salvo');
+    $('#painel').hidden = !!vendo;
+    frame.hidden = !vendo;
+    if (vendo) {
+      frame.srcdoc = await descomprimir(salvo.gz);
+      frame.onload = () => { frame.style.height = `${frame.contentDocument.documentElement.scrollHeight}px`; };
+    }
+    desenharHistorico();
+  }
 
   function desenharHistorico() {
     const lista = lerHistorico();
+    $('#dias').hidden = $('#entrada').hidden === false;
     $('#salvar-dia').disabled = !atual;
+    $('#salvar-dia').textContent = lista.some((h) => h.dia === diaISO()) ? 'Atualizar este dia' : 'Salvar este dia';
     $('#limpar-historico').hidden = !lista.length;
-    const salvo = lista.some((h) => h.dia === diaISO());
-    $('#salvar-dia').textContent = salvo ? 'Atualizar este dia' : 'Salvar este dia';
-    const [ini, fim] = [lista[0], lista[lista.length - 1]];
-    $('#titulo-historico').textContent = lista.length < 2 ? 'Histórico'
-      : `Aderência ${fim.aderencia >= ini.aderencia ? 'subiu' : 'caiu'} de ${pct.format(ini.aderencia)}% para ${pct.format(fim.aderencia)}% em ${lista.length} dias salvos`;
-    $('#ajuda-historico').textContent = !lista.length
-      ? `Salve o dia para acompanhar a evolução. Guarda até ${MAX_DIAS} dias, só neste navegador.`
-      : new Set(lista.map((h) => h.criterios)).size > 1 ? 'Atenção: dias salvos com filtros diferentes. Compare com cuidado.' : `Filtros: ${fim.criterios}`;
-    $('#historico').hidden = !lista.length;
-    $('#historico tbody').replaceChildren(...lista.map((h) => el('tr', {},
-      el('th', { scope: 'row' }, dataISO(h.dia)),
-      el('td', { class: 'num' }, `${pct.format(h.aderencia)}%`),
-      el('td', { class: 'num' }, kg(h.kgFora)),
-      el('td', { class: 'num' }, reais.format(h.valor)),
-      el('td', { class: 'num' }, inteiro.format(h.produtos)))));
+    const aba = (rotulo, iso) => el('button', { type: 'button', 'aria-pressed': String(vendo === iso), onclick: () => verDia(iso) }, rotulo);
+    $('#abas').replaceChildren(aba('Hoje', null), ...lista.map((h) => aba(`${dataCurta(h.dia)} · ${pct.format(h.aderencia)}%`, h.dia)));
   }
 
   function atualizar() {
@@ -458,8 +473,6 @@
     const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
     const grafico = copia('#bloco-grafico');
     const top = copia('#bloco-top');
-    const historico = lerHistorico().length ? copia('#bloco-historico') : null;
-    historico?.querySelectorAll('button').forEach((b) => b.remove());
 
     const produtos = ordenados().map((p) => el('details', {},
       el('summary', {},
@@ -476,7 +489,7 @@
         el('h2', {}, $('#conclusao').textContent),
         el('p', { class: 'criterios' }, criterios()),
         copia('.indicadores'),
-        ...[grafico, top, historico].filter((n) => n && !n.hidden),
+        ...[grafico, top].filter((n) => !n.hidden),
         el('section', { class: 'bloco relatorio' },
           el('h3', {}, 'Produtos divergentes'),
           el('p', { class: 'ajuda' }, 'Divergente: expedido com validade mais nova havendo palete mais antigo em estoque'),

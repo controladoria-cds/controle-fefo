@@ -153,6 +153,15 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 .excluidos button { margin: 0; }
 
 .acoes { display: flex; gap: var(--s2); margin-left: auto; }
+.dias { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s2) var(--s5); background: var(--surface); border-bottom: 1px solid var(--line); }
+.dias[hidden] { display: none; }
+#abas { display: flex; flex-wrap: wrap; gap: var(--s2); margin-right: auto; }
+#abas button { background: var(--surface); border: 1px solid var(--campo); border-radius: 2px; padding: var(--s2) var(--s3); }
+#abas button:hover { background: var(--sel); }
+#abas button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.dias .botao-leve { margin-top: 0; }
+#dia-salvo { display: block; width: 100%; border: 0; min-height: 60vh; }
+#dia-salvo[hidden] { display: none; }
 .criterios { margin: 0 0 var(--s4); color: var(--muted); }
 .relatorio details { border-bottom: 1px solid var(--line); }
 .relatorio summary { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 130px); gap: var(--s3); padding: var(--s2); cursor: pointer; font-variant-numeric: tabular-nums; }
@@ -178,7 +187,14 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
     </div>
   </header>
 
+  <nav class="dias" id="dias" aria-label="Histórico" hidden>
+    <div id="abas"></div>
+    <button type="button" id="salvar-dia" class="botao">Salvar este dia</button>
+    <button type="button" id="limpar-historico" class="botao-leve" hidden>Limpar histórico</button>
+  </nav>
+
   <main id="conteudo">
+    <iframe id="dia-salvo" title="Dia salvo no histórico" hidden></iframe>
     <section id="entrada" class="entrada">
       <h2>Importar relatórios</h2>
       <p>Os arquivos não saem deste computador.</p>
@@ -245,19 +261,6 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
         <h3 id="titulo-top"></h3>
         <p class="ajuda" id="ajuda-top"></p>
         <ol id="top" class="barras top"></ol>
-      </section>
-
-      <section class="bloco" id="bloco-historico">
-        <div class="cabeca-bloco">
-          <h3 id="titulo-historico">Histórico</h3>
-          <button type="button" id="salvar-dia" class="botao">Salvar este dia</button>
-        </div>
-        <p class="ajuda" id="ajuda-historico"></p>
-        <div class="rolagem"><table id="historico">
-          <thead><tr><th scope="col">Estoque de</th><th scope="col" class="num">Aderência</th><th scope="col" class="num">Peso divergente</th><th scope="col" class="num">Valor divergente</th><th scope="col" class="num">Produtos</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-        <button type="button" id="limpar-historico" class="botao-leve" hidden>Limpar histórico</button>
       </section>
 
       <section class="bloco">
