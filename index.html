@@ -30,16 +30,16 @@ h4 { font-size: 13px; margin-bottom: var(--s2); }
 .pular:focus { left: var(--s2); top: var(--s2); background: #fff; padding: var(--s2); z-index: 2; }
 
 /* Cabeçalho: logos nas pontas (placas brancas iguais), título/período/botões no centro; tudo na coluna de 1280px do main. */
-.topo { --lado: max(var(--s5), calc((100% - 1280px) / 2 + var(--s5))); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--s5); row-gap: 0; background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); padding: var(--s4) var(--lado); text-align: center; }
+.topo { --lado: max(var(--s5), calc((100% - 1280px) / 2 + var(--s5))); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--s5); row-gap: 0; background: #eef1f8; color: var(--text); border-bottom: 1px solid #d5dbea; padding: var(--s4) var(--lado); text-align: center; }
 .marcas { display: contents; }
 .marcas img { display: block; width: 112px; height: 72px; object-fit: contain; }
 .marcas img:first-child { grid-column: 1; grid-row: 1 / span 3; }
 .marcas img:last-child { grid-column: 3; grid-row: 1 / span 3; }
 .topo h1, .topo p, .topo .acoes { grid-column: 2; }
-.topo h1 { font-size: 20px; }
+.topo h1 { font-size: 20px; color: var(--accent); }
 .topo h1 span { font-weight: 400; margin-left: var(--s2); }
 .topo p { margin: var(--s1) 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.botao-topo { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: var(--s2) var(--s3); }
+.botao-topo { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: var(--s2) var(--s3); }
 .botao-topo:hover { background: var(--sel); }
 
 main { max-width: 1280px; margin: 0 auto; padding: var(--s5); }
