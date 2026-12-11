@@ -489,8 +489,7 @@
       detalhe(p)));
 
     const corpo = el('body', {},
-      marcas(),
-      el('header', { class: 'topo' }, el('h1', {}, 'Controle FEFO ', el('span', {}, 'CD MI')), el('p', {}, $('#periodo').textContent)),
+      el('header', { class: 'topo' }, marcas(), el('h1', {}, 'Controle FEFO ', el('span', {}, 'CD MI')), el('p', {}, $('#periodo').textContent)),
       el('main', {},
         el('h2', {}, $('#conclusao').textContent),
         el('p', { class: 'criterios' }, criterios()),
