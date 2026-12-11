@@ -95,6 +95,7 @@
     exCliente.preencher(dados.saidas.map((s) => s.cliente));
     exLocal.preencher(dados.estoque.map((e) => e.srp).filter(Boolean));
 
+    restaurar();
     $('#entrada').hidden = true;
     $('#painel').hidden = false;
     $('#acoes').hidden = false;
@@ -152,12 +153,38 @@
         excluidos.clear();
         desenhar();
       },
+      definir(nomes) {
+        excluidos.clear();
+        nomes.filter((n) => opcoes.has(n)).forEach((n) => excluidos.add(n));
+        desenhar();
+      },
     };
   }
   const exCliente = filtroExceto($('#exceto'), $('#clientes'), $('#excluidos'));
   const exLocal = filtroExceto($('#exceto-local'), $('#locais'), $('#locais-excluidos'));
 
+  // ---------- filtros salvos no navegador ----------
+  const CHAVE = 'fefo-filtros';
+  function salvar() {
+    const f = new FormData(form);
+    const v = { busca: f.get('busca'), temp: f.get('temp'), minDias: f.get('minDias'), areas: f.getAll('area'),
+      cliente: [...exCliente.excluidos], local: [...exLocal.excluidos] };
+    try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch { /* navegador sem armazenamento: segue sem salvar */ }
+  }
+  function restaurar() {
+    let v;
+    try { v = JSON.parse(localStorage.getItem(CHAVE)); } catch { return; }
+    if (!v) return;
+    form.elements.busca.value = v.busca ?? '';
+    form.elements.temp.value = v.temp ?? ''; // valor que não existe mais vira "Todas"
+    form.elements.minDias.value = v.minDias ?? form.elements.minDias.value;
+    if (Array.isArray(v.areas)) form.querySelectorAll('[name="area"]').forEach((c) => { c.checked = v.areas.includes(c.value); });
+    exCliente.definir(v.cliente ?? []);
+    exLocal.definir(v.local ?? []);
+  }
+
   function atualizar() {
+    salvar();
     const f = new FormData(form);
     const saidas = dados.saidas.filter((s) => !exCliente.excluidos.has(s.cliente));
     // Local vale para o estoque parado (a expedição não traz Local SRP).
