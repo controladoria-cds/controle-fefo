@@ -246,7 +246,11 @@
     $('#salvar-dia').textContent = lista.some((h) => h.dia === diaISO()) ? 'Atualizar este dia' : 'Salvar este dia';
     $('#limpar-historico').hidden = !lista.length;
     const aba = (rotulo, iso) => el('button', { type: 'button', 'aria-pressed': String(vendo === iso), onclick: () => verDia(iso) }, rotulo);
-    $('#abas').replaceChildren(aba('Hoje', null), ...lista.map((h) => aba(`${dataCurta(h.dia)} · ${pct.format(h.aderencia)}%`, h.dia)));
+    // A aba do dia atual é a da tela (com filtros): o salvo do mesmo dia não vira aba repetida.
+    const rotulo = (dia, ader) => `${dataCurta(dia)} · ${ader == null ? '–' : `${pct.format(ader)}%`}`;
+    $('#abas').replaceChildren(
+      ...lista.filter((h) => h.dia !== diaISO()).map((h) => aba(rotulo(h.dia, h.aderencia), h.dia)),
+      aba(rotulo(diaISO(), atual?.aderencia), null));
   }
 
   function atualizar() {
