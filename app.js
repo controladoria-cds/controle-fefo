@@ -183,6 +183,52 @@
     exLocal.definir(v.local ?? []);
   }
 
+  // ---------- histórico (até 5 dias) ----------
+  const CHAVE_HIST = 'fefo-historico';
+  const MAX_DIAS = 5;
+  let atual = null; // números da tela, com os filtros de agora
+  function lerHistorico() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_HIST)) || []; } catch { return []; }
+  }
+  const diaISO = () => new Date(hoje * 86400000).toISOString().slice(0, 10);
+  const dataISO = (iso) => d(Date.parse(iso));
+
+  $('#salvar-dia').addEventListener('click', () => {
+    if (!atual) return;
+    // mesmo dia de estoque substitui o anterior; guarda só os 5 mais recentes
+    const lista = lerHistorico().filter((h) => h.dia !== diaISO());
+    lista.push({ dia: diaISO(), ...atual, criterios: criterios() });
+    lista.sort((a, b) => a.dia.localeCompare(b.dia));
+    try { localStorage.setItem(CHAVE_HIST, JSON.stringify(lista.slice(-MAX_DIAS))); } catch { /* sem armazenamento */ }
+    desenharHistorico();
+  });
+  $('#limpar-historico').addEventListener('click', () => {
+    if (!confirm('Apagar todo o histórico salvo neste navegador?')) return;
+    try { localStorage.removeItem(CHAVE_HIST); } catch { /* ignora */ }
+    desenharHistorico();
+  });
+
+  function desenharHistorico() {
+    const lista = lerHistorico();
+    $('#salvar-dia').disabled = !atual;
+    $('#limpar-historico').hidden = !lista.length;
+    const salvo = lista.some((h) => h.dia === diaISO());
+    $('#salvar-dia').textContent = salvo ? 'Atualizar este dia' : 'Salvar este dia';
+    const [ini, fim] = [lista[0], lista[lista.length - 1]];
+    $('#titulo-historico').textContent = lista.length < 2 ? 'Histórico'
+      : `Aderência ${fim.aderencia >= ini.aderencia ? 'subiu' : 'caiu'} de ${pct.format(ini.aderencia)}% para ${pct.format(fim.aderencia)}% em ${lista.length} dias salvos`;
+    $('#ajuda-historico').textContent = !lista.length
+      ? `Salve o dia para acompanhar a evolução. Guarda até ${MAX_DIAS} dias, só neste navegador.`
+      : new Set(lista.map((h) => h.criterios)).size > 1 ? 'Atenção: dias salvos com filtros diferentes. Compare com cuidado.' : `Filtros: ${fim.criterios}`;
+    $('#historico').hidden = !lista.length;
+    $('#historico tbody').replaceChildren(...lista.map((h) => el('tr', {},
+      el('th', { scope: 'row' }, dataISO(h.dia)),
+      el('td', { class: 'num' }, `${pct.format(h.aderencia)}%`),
+      el('td', { class: 'num' }, kg(h.kgFora)),
+      el('td', { class: 'num' }, reais.format(h.valor)),
+      el('td', { class: 'num' }, inteiro.format(h.produtos)))));
+  }
+
   function atualizar() {
     salvar();
     const f = new FormData(form);
@@ -215,6 +261,8 @@
     $('#k-produtos-total').textContent = `de ${inteiro.format(todos.length)} expedidos`;
     $('#sem-custo').textContent = semCusto ? ` (${semCusto} sem custo)` : '';
     $('#baixar').disabled = !visiveis.length;
+    atual = semArea || aderencia === null ? null : { aderencia, kgFora: fora, valor: soma(visiveis, 'valor'), produtos: visiveis.length };
+    desenharHistorico();
     desenharGrafico();
     desenharTop();
     desenharTabela();
@@ -392,11 +440,11 @@
 
   // ---------- relatório HTML para divulgar ----------
   // Um arquivo só, sem script: abre em qualquer navegador (e no celular). Leva os filtros da tela.
-  function montarRelatorio() {
+  function criterios() {
     const f = new FormData(form);
     const temp = f.get('temp');
     const busca = String(f.get('busca')).trim();
-    const criterios = [
+    return [
       `Diferença mínima: ${$('[name="minDias"]').selectedOptions[0].text}`,
       `estoque: ${f.getAll('area').join(', ').toLowerCase() || 'nenhum'}`,
       temp && `temperatura: ${temp.toLowerCase()}`,
@@ -404,9 +452,14 @@
       busca && `busca: ${busca}`,
       exCliente.excluidos.size && `sem os clientes: ${[...exCliente.excluidos].join(', ')}`,
     ].filter(Boolean).join(' | ');
+  }
+
+  function montarRelatorio() {
     const copia = (s) => { const n = $(s).cloneNode(true); n.removeAttribute('id'); return n; };
     const grafico = copia('#bloco-grafico');
     const top = copia('#bloco-top');
+    const historico = lerHistorico().length ? copia('#bloco-historico') : null;
+    historico?.querySelectorAll('button').forEach((b) => b.remove());
 
     const produtos = ordenados().map((p) => el('details', {},
       el('summary', {},
@@ -421,9 +474,9 @@
       el('header', { class: 'topo' }, el('h1', {}, 'Controle FEFO ', el('span', {}, 'CD MI')), el('p', {}, $('#periodo').textContent)),
       el('main', {},
         el('h2', {}, $('#conclusao').textContent),
-        el('p', { class: 'criterios' }, criterios),
+        el('p', { class: 'criterios' }, criterios()),
         copia('.indicadores'),
-        ...[grafico, top].filter((n) => !n.hidden),
+        ...[grafico, top, historico].filter((n) => n && !n.hidden),
         el('section', { class: 'bloco relatorio' },
           el('h3', {}, 'Produtos divergentes'),
           el('p', { class: 'ajuda' }, 'Divergente: expedido com validade mais nova havendo palete mais antigo em estoque'),

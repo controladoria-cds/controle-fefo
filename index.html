@@ -247,6 +247,19 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
         <ol id="top" class="barras top"></ol>
       </section>
 
+      <section class="bloco" id="bloco-historico">
+        <div class="cabeca-bloco">
+          <h3 id="titulo-historico">Histórico</h3>
+          <button type="button" id="salvar-dia" class="botao">Salvar este dia</button>
+        </div>
+        <p class="ajuda" id="ajuda-historico"></p>
+        <div class="rolagem"><table id="historico">
+          <thead><tr><th scope="col">Estoque de</th><th scope="col" class="num">Aderência</th><th scope="col" class="num">Peso divergente</th><th scope="col" class="num">Valor divergente</th><th scope="col" class="num">Produtos</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <button type="button" id="limpar-historico" class="botao-leve" hidden>Limpar histórico</button>
+      </section>
+
       <section class="bloco">
         <div class="cabeca-bloco">
           <h3>Produtos divergentes</h3>

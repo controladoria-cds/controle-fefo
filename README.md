@@ -10,7 +10,7 @@ Site: https://controladoria-cds.github.io/controle-fefo/ (ou abra `index.html`).
 Saiu validade mais nova, tendo no estoque livre (situação `D`, sem bloqueio, áreas marcadas) palete do mesmo produto que vence antes, não vencido e criado antes do faturamento.
 
 ## Arquivos
-- `index.html` (tela e CSS), `app.js`: tela, exportação (HTML e CSV) e filtros salvos no navegador (localStorage `fefo-filtros`).
+- `index.html` (tela e CSS), `app.js`: tela, exportação (HTML e CSV) e filtros (`fefo-filtros`) e histórico de até 5 dias (`fefo-historico`) salvos no navegador (localStorage).
 - `fefo.js`: leitura dos CSVs e regra.
 - `xlsx.js`: converte .xlsx no formato dos CSVs.
 - `teste.mjs`: `node --test teste.mjs`.
