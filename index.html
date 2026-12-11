@@ -30,6 +30,8 @@ h4 { font-size: 13px; margin-bottom: var(--s2); }
 .pular { position: absolute; left: -999px; }
 .pular:focus { left: var(--s2); top: var(--s2); background: #fff; padding: var(--s2); z-index: 2; }
 
+.marcas { display: flex; align-items: center; gap: var(--s5); padding: var(--s2) var(--s5); background: #fff; border-bottom: 1px solid var(--line); }
+.marcas img { display: block; height: 72px; width: auto; }
 .topo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s5); background: var(--accent); color: #fff; padding: var(--s3) var(--s5); }
 .topo h1 { font-size: 16px; }
 .topo h1 span { font-weight: 400; margin-left: var(--s2); }
@@ -178,6 +180,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <div class="marcas" id="marcas"></div>
   <header class="topo">
     <h1>Controle FEFO <span>CD MI</span></h1>
     <p id="periodo"></p>
@@ -279,6 +282,7 @@ tbody th small { display: block; color: var(--muted); margin-left: 18px; }
     </div>
   </main>
 
+  <script src="logos.js"></script>
   <script src="xlsx.js"></script>
   <script src="fefo.js"></script>
   <script src="app.js"></script>

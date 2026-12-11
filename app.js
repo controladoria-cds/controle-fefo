@@ -28,6 +28,11 @@
     return n;
   }
 
+  // Logos Seara e Controladoria CDs no topo (e no HTML exportado).
+  const marcas = () => el('div', { class: 'marcas' },
+    el('img', { src: globalThis.LOGOS.seara, alt: 'Seara' }), el('img', { src: globalThis.LOGOS.controladoria, alt: 'Controladoria Administrativa CDs' }));
+  $('#marcas').replaceWith(marcas());
+
   // ---------- entrada ----------
   async function lerTexto(a) {
     const buf = await a.arrayBuffer();
@@ -484,6 +489,7 @@
       detalhe(p)));
 
     const corpo = el('body', {},
+      marcas(),
       el('header', { class: 'topo' }, el('h1', {}, 'Controle FEFO ', el('span', {}, 'CD MI')), el('p', {}, $('#periodo').textContent)),
       el('main', {},
         el('h2', {}, $('#conclusao').textContent),
